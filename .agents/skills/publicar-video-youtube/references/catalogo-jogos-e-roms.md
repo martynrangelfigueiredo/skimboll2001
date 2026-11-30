@@ -12,6 +12,7 @@ Use esta tabela para preencher os parâmetros `-Jogo`, `-Ano` e `-VersaoRom` no 
 | **ISSD Deutscher Fussball - ANO** | `"ISSD Deutscher Fussball"` | `"96"` / `"2024"` | ROMHACK do Campeonato Alemão / Bundesliga |
 | **ISSD Champions League - ANO** | `"ISSD Champions League"` | `"98"` / `"2025"` | ROMHACK da UEFA Champions League |
 | **ISSD Mundial de Clubes - ANO** | `"ISSD Mundial de Clubes"` | `"2025"` | ROMHACK do Mundial de Clubes (*Club World Cup Deluxe* / *Angelo Salles*) |
+| **ISSD World Cup - ANO** | `"ISSD World Cup"` | `"2026"` | ROMHACK da Copa do Mundo (*World Cup 2026* / *Equipe Falcon* - Romhacking.net #9771) |
 | **ISSD Campeonato Brasileiro 95** | `"ISSD Campeonato Brasileiro"` | `"95"` | Clássico ROMHACK do Brasileirão de 1995 |
 | **ISSD Campeonato Brasileiro 96** | `"ISSD Campeonato Brasileiro"` | `"96"` | Clássico ROMHACK do Brasileirão de 1996 (*Forte e Campeão*) |
 | **ISSD Campeonato Brasileiro 97** | `"ISSD Campeonato Brasileiro"` | `"97"` | Clássico ROMHACK do Brasileirão de 1997 |

@@ -19,6 +19,7 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
   - `ISSD Deutscher Fussball - ANO` (Campeonato Alemão ROMHACK)
   - `ISSD Champions League - ANO` (Champions League ROMHACK)
   - `ISSD Mundial de Clubes - ANO` (Mundial de Clubes ROMHACK)
+  - `ISSD World Cup - ANO` (Copa do Mundo ROMHACK / Equipe Falcon)
   - `ISSD Campeonato Brasileiro 95`, `96`, `97`, `98`, `99`
   - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`
   - `ISSD Ronaldinho Soccer - ANO`
