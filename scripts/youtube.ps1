@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Publicador e Agendador Oficial Multi-Jogos & ROMHACKs - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -60,6 +60,8 @@ function Get-NextScheduleSlot {
             $AgendaItems = Get-Content $AgendaPath -Raw -Encoding UTF8 | ConvertFrom-Json
             foreach ($item in $AgendaItems) {
                 if ($item.publishAt) {
+                    # Ignora YouTube Shorts no calculo da fila de partidas completas (06:00 e 17:30)
+                    if ($item.url -match "/shorts/" -or $item.titulo -match "(?i)#shorts") { continue }
                     $dt = [DateTime]::Parse($item.publishAt)
                     if ($dt -gt $LastScheduled) {
                         $LastScheduled = $dt

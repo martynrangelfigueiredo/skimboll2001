@@ -1,0 +1,364 @@
+<#
+.SYNOPSIS
+    Gerador e Publicador em Lote de YouTube Shorts (9:16 1080x1920 60fps Pixel-Perfect) - Canal Skimboll2001
+    - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
+    - Renderiza moldura oficial Skimboll2001 (#D21D1D e #F4E600) com gameplay 16-bit nitido no centro
+    - Publica/agenda automaticamente na fila (shorts-fila.json), salvando progresso e tratando cota diaria da API
+#>
+
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet("RenderizarFila", "PublicarFila", "StatusFila")]
+    [string]$Acao,
+
+    [int]$LimiteEnvios = 20,
+    [int]$ApenasId = 0
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot   = Split-Path -Parent $PSScriptRoot
+$FilaPath   = Join-Path $RepoRoot "shorts-fila.json"
+$AgendaPath = Join-Path $RepoRoot "agenda-publicacoes.json"
+$ShortsDir  = Join-Path $RepoRoot "videos\shorts"
+$OverlayDir = Join-Path $RepoRoot ".secrets\shorts-overlays"
+$VaultPath  = Join-Path $RepoRoot ".secrets\youtube-vault.dpapi.xml"
+
+function Find-Ffmpeg {
+    $cmd = Get-Command "ffmpeg" -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $wingetPath = Get-ChildItem -Path "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Filter "ffmpeg.exe" -Recurse -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty FullName -First 1
+    if ($wingetPath) { return $wingetPath }
+    throw "ffmpeg nao encontrado."
+}
+
+function ConvertFrom-SecureToPlain([System.Security.SecureString]$Secure) {
+    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Secure)
+    try { return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
+    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+}
+
+function Get-AccessToken {
+    $Vault = Import-Clixml -Path $VaultPath
+    $ClientId     = $Vault.ClientId
+    $ClientSecret = ConvertFrom-SecureToPlain $Vault.ClientSecret
+    $RefreshToken = ConvertFrom-SecureToPlain $Vault.RefreshToken
+    $resp = Invoke-RestMethod -Method Post -Uri "https://oauth2.googleapis.com/token" -Body @{
+        client_id     = $ClientId
+        client_secret = $ClientSecret
+        refresh_token = $RefreshToken
+        grant_type    = "refresh_token"
+    }
+    return $resp.access_token
+}
+
+function Save-AgendaEntry {
+    param([string]$VideoId, [string]$Titulo, [string]$Arquivo, [string]$Status, [string]$PublishAt)
+    $List = @()
+    if (Test-Path $AgendaPath) {
+        try {
+            $Existing = Get-Content $AgendaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($Existing) { $List = @($Existing) }
+        } catch {}
+    }
+    $List += [PSCustomObject]@{
+        videoId   = $VideoId
+        url       = "https://youtube.com/shorts/$VideoId"
+        titulo    = $Titulo
+        arquivo   = $Arquivo
+        status    = $Status
+        publishAt = $PublishAt
+        enviadoEm = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss-03:00")
+    }
+    $Json = $List | ConvertTo-Json -Depth 5
+    [System.IO.File]::WriteAllText($AgendaPath, $Json, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Get-FittedFont {
+    param($Gfx, [string]$Text, [string]$FontFamily, [float]$MaxSize, [float]$MinSize, [float]$MaxWidth)
+    for ($sz = $MaxSize; $sz -ge $MinSize; $sz -= 2) {
+        $f = New-Object System.Drawing.Font($FontFamily, $sz, [System.Drawing.FontStyle]::Bold)
+        $m = $Gfx.MeasureString($Text, $f)
+        if ($m.Width -le $MaxWidth) { return $f }
+        $f.Dispose()
+    }
+    return (New-Object System.Drawing.Font($FontFamily, $MinSize, [System.Drawing.FontStyle]::Bold))
+}
+
+function New-ShortOverlayPng {
+    param($Item, [string]$OutPng)
+    Add-Type -AssemblyName System.Drawing
+
+    $Bmp = New-Object System.Drawing.Bitmap(1080, 1920, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $Gfx = [System.Drawing.Graphics]::FromImage($Bmp)
+    $Gfx.SmoothingMode     = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $Gfx.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+    $Gfx.Clear([System.Drawing.Color]::Transparent)
+
+    $ColRed    = [System.Drawing.Color]::FromArgb(255, 210, 29, 29)
+    $ColYellow = [System.Drawing.Color]::FromArgb(255, 244, 230, 0)
+    $ColDark   = [System.Drawing.Color]::FromArgb(255, 10, 12, 16)
+    $ColDark2  = [System.Drawing.Color]::FromArgb(255, 22, 24, 30)
+    $ColWhite  = [System.Drawing.Color]::FromArgb(255, 250, 250, 252)
+
+    $BrushRed    = New-Object System.Drawing.SolidBrush($ColRed)
+    $BrushYellow = New-Object System.Drawing.SolidBrush($ColYellow)
+    $BrushWhite  = New-Object System.Drawing.SolidBrush($ColWhite)
+    $PenYellow4  = New-Object System.Drawing.Pen($ColYellow, 5)
+    $PenYellow2  = New-Object System.Drawing.Pen($ColYellow, 3)
+
+    $FmtCenter = New-Object System.Drawing.StringFormat
+    $FmtCenter.Alignment     = [System.Drawing.StringAlignment]::Center
+    $FmtCenter.LineAlignment = [System.Drawing.StringAlignment]::Center
+
+    # Area do gameplay fica em y = 488..1433 (altura 945px, largura 1080px).
+    # TOPO (0..488)
+    $TopGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+        (New-Object System.Drawing.Point(0, 0)),
+        (New-Object System.Drawing.Point(0, 488)),
+        $ColDark, $ColDark2
+    )
+    $Gfx.FillRectangle($TopGrad, 0, 0, 1080, 488)
+    $TopGrad.Dispose()
+
+    # Faixa superior vermelha Skimboll2001 (segura abaixo do notch do celular)
+    $Gfx.FillRectangle($BrushRed, 140, 118, 800, 62)
+    $Gfx.DrawRectangle($PenYellow2, 140, 118, 800, 62)
+    $FontTopBrand = New-Object System.Drawing.Font("Consolas", 24, [System.Drawing.FontStyle]::Bold)
+    $Gfx.DrawString("20 ▽S 01  •  SKIMBOLL2001 OFFICIAL", $FontTopBrand, $BrushYellow, (New-Object System.Drawing.RectangleF(140, 118, 800, 62)), $FmtCenter)
+    $FontTopBrand.Dispose()
+
+    # Badge da ROMHACK / Jogo
+    $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 26 -MinSize 18 -MaxWidth 960
+    $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(40, 200, 1000, 52)), $FmtCenter)
+    $FontBadge.Dispose()
+
+    # Headline chamativa do Gol
+    $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 48 -MinSize 28 -MaxWidth 980
+    $Gfx.DrawString($Item.headline, $FontHead, $BrushYellow, (New-Object System.Drawing.RectangleF(40, 272, 1000, 100)), $FmtCenter)
+    $FontHead.Dispose()
+
+    # Barra de confronto logo acima do video
+    $Gfx.FillRectangle($BrushRed, 120, 394, 840, 66)
+    $Gfx.DrawRectangle($PenYellow2, 120, 394, 840, 66)
+    $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 34 -MinSize 22 -MaxWidth 800
+    $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushWhite, (New-Object System.Drawing.RectangleF(120, 394, 840, 66)), $FmtCenter)
+    $FontMatch.Dispose()
+
+    # RODAPE (1433..1920)
+    $BotGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+        (New-Object System.Drawing.Point(0, 1433)),
+        (New-Object System.Drawing.Point(0, 1920)),
+        $ColDark2, $ColDark
+    )
+    $Gfx.FillRectangle($BotGrad, 0, 1433, 1080, 487)
+    $BotGrad.Dispose()
+
+    # Linhas douradas enquadrando o video 16-bit
+    $Gfx.DrawLine($PenYellow4, 0, 486, 1080, 486)
+    $Gfx.DrawLine($PenYellow4, 0, 1435, 1080, 1435)
+
+    # Selo inferior (acima da UI de legenda/botoes do YouTube Shorts!)
+    $Gfx.FillRectangle($BrushRed, 90, 1475, 900, 74)
+    $Gfx.DrawRectangle($PenYellow2, 90, 1475, 900, 74)
+    $FontCta = New-Object System.Drawing.Font("Arial Black", 25, [System.Drawing.FontStyle]::Bold)
+    $Gfx.DrawString("★ PARTIDA COMPLETA NO CANAL! ★", $FontCta, $BrushYellow, (New-Object System.Drawing.RectangleF(90, 1475, 900, 74)), $FmtCenter)
+    $FontCta.Dispose()
+
+    $FontSub = New-Object System.Drawing.Font("Consolas", 22, [System.Drawing.FontStyle]::Bold)
+    $Gfx.DrawString("16-BIT DELUXE • INSCREVA-SE EM @SKIMBOLL2001", $FontSub, $BrushWhite, (New-Object System.Drawing.RectangleF(40, 1568, 1000, 46)), $FmtCenter)
+    $FontSub.Dispose()
+
+    $Bmp.Save($OutPng, [System.Drawing.Imaging.ImageFormat]::Png)
+    $Gfx.Dispose()
+    $Bmp.Dispose()
+}
+
+function Build-ShortDescription($Item) {
+    $Star = [char]0x2605
+    $Line = ([string][char]0x2501) * 30
+    $Lines = @(
+        "$($Item.headline) | $($Item.matchLabel) | $($Item.game) #Shorts",
+        "",
+        "PARTIDA COMPLETA EM 1440p60: https://youtu.be/$($Item.fullVideoId)",
+        "INSCREVA-SE NO CANAL SKIMBOLL2001: https://www.youtube.com/@skimboll2001?sub_confirmation=1",
+        "",
+        $Item.extraNote,
+        "",
+        $Line,
+        "$Star SOBRE AS EQUIPES EM CAMPO $Star",
+        $Line,
+        $Item.teamsSummary,
+        "",
+        $Line,
+        "$Star CANAL SKIMBOLL2001 $Star",
+        $Line,
+        "Partidas completas (06:00 e 17:30) e Shorts diarios de International Superstar Soccer Deluxe (ISSD, ISSD Extended, World Cup 2026, Futebol Brasileiro 2010, Futbol Argentino 96, Charmoso Gaucho, Deutscher Fussball, Champions League, Ronaldinho Soccer), eFootball, EAFC e FIFA.",
+        "",
+        "#Shorts #YouTubeShorts #ISSD #ISSDeluxe #InternationalSuperstarSoccerDeluxe #FutebolRetro #16Bit #skimboll2001"
+    )
+    return ($Lines -join "`r`n")
+}
+
+$Fila = Get-Content $FilaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+switch ($Acao) {
+    "StatusFila" {
+        $Fila | Select-Object id, status, publishAt, youtubeId, title | Format-Table -AutoSize
+        return
+    }
+
+    "RenderizarFila" {
+        $Ffmpeg = Find-Ffmpeg
+        New-Item -ItemType Directory -Force -Path $ShortsDir, $OverlayDir | Out-Null
+        foreach ($item in $Fila) {
+            if ($ApenasId -gt 0 -and $item.id -ne $ApenasId) { continue }
+            $OutMp4 = Join-Path $ShortsDir "$($item.slug).mp4"
+            if ((Test-Path $OutMp4) -and (Get-Item $OutMp4).Length -gt 2MB) {
+                Write-Host "[OK] Short #$($item.id) ja existe: $($item.slug).mp4" -ForegroundColor DarkGreen
+                continue
+            }
+            $SrcPath = Join-Path $RepoRoot $item.sourceVideo
+            if (-not (Test-Path $SrcPath)) {
+                throw "Video fonte nao encontrado: $SrcPath"
+            }
+            $OverlayPng = Join-Path $OverlayDir "$($item.slug).png"
+            New-ShortOverlayPng -Item $item -OutPng $OverlayPng
+
+            Write-Host "Renderizando Short #$($item.id)/20: $($item.slug) ($($item.startSec)s + $($item.durationSec)s)..." -ForegroundColor Cyan
+            & $Ffmpeg -y -loglevel error `
+                -ss $item.startSec -t $item.durationSec -i $SrcPath `
+                -i $OverlayPng `
+                -filter_complex "[0:v]scale=1080:945:flags=neighbor,pad=1080:1920:0:488:black[bg];[bg][1:v]overlay=0:0,format=nv12[v]" `
+                -map "[v]" -map "0:a" `
+                -r 60 -c:v h264_qsv -global_quality 22 -look_ahead 0 `
+                -c:a aac -b:a 192k -ar 48000 `
+                -movflags +faststart `
+                $OutMp4
+
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $OutMp4) -or (Get-Item $OutMp4).Length -lt 500KB) {
+                Write-Host "  Fallback libx264 para Short #$($item.id)..." -ForegroundColor Yellow
+                & $Ffmpeg -y -loglevel error `
+                    -ss $item.startSec -t $item.durationSec -i $SrcPath `
+                    -i $OverlayPng `
+                    -filter_complex "[0:v]scale=1080:945:flags=neighbor,pad=1080:1920:0:488:black[bg];[bg][1:v]overlay=0:0,format=yuv420p[v]" `
+                    -map "[v]" -map "0:a" `
+                    -r 60 -c:v libx264 -preset fast -crf 18 `
+                    -c:a aac -b:a 192k -ar 48000 `
+                    -movflags +faststart `
+                    $OutMp4
+            }
+            $szMB = [math]::Round((Get-Item $OutMp4).Length / 1MB, 2)
+            Write-Host "  -> Gerado: $($item.slug).mp4 ($szMB MB)" -ForegroundColor Green
+        }
+        Write-Host "Renderizacao da fila concluida!" -ForegroundColor Green
+    }
+
+    "PublicarFila" {
+        $Token = Get-AccessToken
+        $Enviados = 0
+        $Now = Get-Date
+
+        foreach ($item in $Fila) {
+            if ($Enviados -ge $LimiteEnvios) { break }
+            if ($ApenasId -gt 0 -and $item.id -ne $ApenasId) { continue }
+            if ($item.status -eq "scheduled" -or $item.status -eq "public") { continue }
+
+            $Mp4Path = Join-Path $ShortsDir "$($item.slug).mp4"
+            if (-not (Test-Path $Mp4Path)) {
+                throw "Short nao renderizado: $Mp4Path. Rode -Acao RenderizarFila primeiro."
+            }
+            $FileObj = Get-Item $Mp4Path
+
+            # Se publishAt ja passou, publica agora; senao agenda
+            $PubDt = [DateTime]::Parse($item.publishAt)
+            $StatusObj = @{ selfDeclaredMadeForKids = $false }
+            $UseSchedule = ($PubDt -gt $Now.AddMinutes(3))
+            if ($UseSchedule) {
+                $StatusObj["privacyStatus"] = "private"
+                $StatusObj["publishAt"]     = $item.publishAt
+                $StatusLabel = "scheduled ($($item.publishAt))"
+            } else {
+                $StatusObj["privacyStatus"] = "public"
+                $StatusLabel = "public"
+            }
+
+            $Desc = Build-ShortDescription $item
+            $MetaObj = @{
+                snippet = @{
+                    title                = $item.title
+                    description          = $Desc
+                    tags                 = @($item.tags)
+                    categoryId           = "20"
+                    defaultLanguage      = "pt-BR"
+                    defaultAudioLanguage = "pt-BR"
+                }
+                status = $StatusObj
+            }
+            $MetaJson = $MetaObj | ConvertTo-Json -Depth 6 -Compress
+            $TmpMeta  = Join-Path $RepoRoot ".secrets\temp-short-meta.json"
+            $TmpHdr   = Join-Path $RepoRoot ".secrets\temp-short-hdr.txt"
+            $TmpBody  = Join-Path $RepoRoot ".secrets\temp-short-body.txt"
+            $TmpRes   = Join-Path $RepoRoot ".secrets\temp-short-res.json"
+
+            [System.IO.File]::WriteAllText($TmpMeta, $MetaJson, (New-Object System.Text.UTF8Encoding($false)))
+
+            Write-Host "[$($item.id)/20] Enviando Short '$($item.title)' -> $StatusLabel..." -ForegroundColor Cyan
+            & curl.exe -s -S -D $TmpHdr -o $TmpBody -X POST `
+                "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status" `
+                -H "Authorization: Bearer $Token" `
+                -H "Content-Type: application/json; charset=UTF-8" `
+                -H "X-Upload-Content-Length: $($FileObj.Length)" `
+                -H "X-Upload-Content-Type: video/mp4" `
+                --data-binary "@$TmpMeta"
+
+            $HdrLines = Get-Content $TmpHdr -ErrorAction SilentlyContinue
+            $LocLine  = $HdrLines | Where-Object { $_ -match "^(?i)Location:\s*(.+)$" } | Select-Object -Last 1
+
+            if (-not $LocLine) {
+                $ErrTxt = Get-Content $TmpBody -Raw -ErrorAction SilentlyContinue
+                Remove-Item $TmpMeta, $TmpHdr, $TmpBody -Force -ErrorAction SilentlyContinue
+                if ($ErrTxt -match "quotaExceeded|uploadLimitExceeded") {
+                    Write-Warning "COTA DIARIA DA API DO YOUTUBE ATINGIDA apos $Enviados envios hoje! Progresso salvo em shorts-fila.json."
+                    Write-Warning "Rode novamente amanha: powershell -ExecutionPolicy Bypass -File .\scripts\shorts.ps1 -Acao PublicarFila"
+                    break
+                }
+                throw "Falha ao iniciar upload do Short #$($item.id): $ErrTxt"
+            }
+
+            $UploadUrl = ($LocLine -replace "^(?i)Location:\s*", "").Trim()
+            Remove-Item $TmpMeta, $TmpHdr, $TmpBody -Force -ErrorAction SilentlyContinue
+
+            & curl.exe -g -s -S -X PUT $UploadUrl `
+                -H "Authorization: Bearer $Token" `
+                -H "Content-Type: video/mp4" `
+                -T $FileObj.FullName `
+                -o $TmpRes
+
+            $ResRaw = [System.IO.File]::ReadAllText($TmpRes, [System.Text.Encoding]::UTF8)
+            Remove-Item $TmpRes -Force -ErrorAction SilentlyContinue
+
+            $RespObj = $ResRaw | ConvertFrom-Json
+            if (-not $RespObj.id) {
+                if ($ResRaw -match "quotaExceeded|uploadLimitExceeded") {
+                    Write-Warning "COTA DIARIA DA API DO YOUTUBE ATINGIDA apos $Enviados envios hoje!"
+                    break
+                }
+                throw "Erro no upload do Short #$($item.id): $ResRaw"
+            }
+
+            $item.youtubeId = $RespObj.id
+            $item.status    = if ($UseSchedule) { "scheduled" } else { "public" }
+            $Enviados++
+
+            # Salva progresso imediatamente a cada Short concluido
+            $UpdatedJson = $Fila | ConvertTo-Json -Depth 6
+            [System.IO.File]::WriteAllText($FilaPath, $UpdatedJson, (New-Object System.Text.UTF8Encoding($false)))
+
+            Save-AgendaEntry -VideoId $RespObj.id -Titulo $item.title -Arquivo $FileObj.Name -Status $StatusLabel -PublishAt $(if ($UseSchedule) { $item.publishAt } else { "" })
+            Write-Host "  [SUCESSO] https://youtube.com/shorts/$($RespObj.id) ($StatusLabel)" -ForegroundColor Green
+        }
+
+        Write-Host "Total de Shorts enviados nesta execucao: $Enviados" -ForegroundColor Yellow
+    }
+}
