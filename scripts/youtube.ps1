@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Publicador e Agendador Oficial Multi-Jogos & ROMHACKs - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -1048,6 +1048,23 @@ function New-MatchThumbnail {
     $Bmp.Dispose()
 }
 
+function New-OriginalGameplayThumbnail {
+    param(
+        [string]$VideoPath,
+        [string]$OutPath
+    )
+    $SmartScript = Join-Path $PSScriptRoot "smart_thumb.py"
+    if ($VideoPath -and (Test-Path -LiteralPath $VideoPath) -and (Test-Path $SmartScript)) {
+        Write-Host "Selecionando automaticamente o melhor frame real in-game (jogadores + placar)..." -ForegroundColor Cyan
+        $pyOut = & python $SmartScript $VideoPath $OutPath
+        if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $OutPath)) {
+            Write-Host "Thumbnail original in-game gerada: $pyOut" -ForegroundColor Green
+            return $true
+        }
+    }
+    return $false
+}
+
 switch ($Acao) {
     "ListarAgenda" {
         if (Test-Path $AgendaPath) {
@@ -1070,7 +1087,13 @@ switch ($Acao) {
         if (-not $ArquivoThumb) {
             $ArquivoThumb = Join-Path $ThumbsDir "thumb-ultima-partida.png"
         }
-        New-MatchThumbnail -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -OutPath $ArquivoThumb -ActionImgPath $ImagemLance -ScoreboardImgPath $ImagemPlacar -CustomBarText $TextoBarraCustom
+        $UsedSmart = $false
+        if ($ArquivoVideo -and (Test-Path -LiteralPath $ArquivoVideo) -and -not $ArquivoBoxArt) {
+            $UsedSmart = New-OriginalGameplayThumbnail -VideoPath (Resolve-Path -LiteralPath $ArquivoVideo).Path -OutPath $ArquivoThumb
+        }
+        if (-not $UsedSmart) {
+            New-MatchThumbnail -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -OutPath $ArquivoThumb -ActionImgPath $ImagemLance -ScoreboardImgPath $ImagemPlacar -CustomBarText $TextoBarraCustom
+        }
         $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes
         $DescPath = Join-Path $PSScriptRoot "..\descricao-video.txt"
         [System.IO.File]::WriteAllText($DescPath, $Seo.Descricao, (New-Object System.Text.UTF8Encoding($false)))
@@ -1405,10 +1428,13 @@ switch ($Acao) {
             throw "Erro no upload do video: $ResultRaw"
         }
 
-        if (-not $ArquivoThumb -or -not (Test-Path $ArquivoThumb)) {
+        if (-not $ArquivoThumb -or -not (Test-Path -LiteralPath $ArquivoThumb)) {
             $ArquivoThumb = Join-Path $ThumbsDir "thumb-ultima-partida.png"
-            Write-Host "3/3 Gerando thumbnail automatica ($($Profile.NomeCurto))..." -ForegroundColor Yellow
-            New-MatchThumbnail -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -OutPath $ArquivoThumb -ActionImgPath $ImagemLance -ScoreboardImgPath $ImagemPlacar -CustomBarText $TextoBarraCustom
+            Write-Host "3/3 Gerando thumbnail original in-game ($($Profile.NomeCurto))..." -ForegroundColor Yellow
+            $UsedSmart = New-OriginalGameplayThumbnail -VideoPath $RawVideoFile.FullName -OutPath $ArquivoThumb
+            if (-not $UsedSmart) {
+                New-MatchThumbnail -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -OutPath $ArquivoThumb -ActionImgPath $ImagemLance -ScoreboardImgPath $ImagemPlacar -CustomBarText $TextoBarraCustom
+            }
         }
 
         Write-Host "Aplicando thumbnail no video $($VideoResp.id)..." -ForegroundColor Cyan

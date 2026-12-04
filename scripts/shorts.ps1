@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Gerador e Publicador em Lote de YouTube Shorts (9:16 1080x1920 60fps Pixel-Perfect) - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -176,21 +176,21 @@ function New-ShortOverlayPng {
     $Gfx.DrawString("20 ▽S 01  •  SKIMBOLL2001 OFFICIAL", $FontTopBrand, $BrushYellow, (New-Object System.Drawing.RectangleF(140, 118, 800, 62)), $FmtCenter)
     $FontTopBrand.Dispose()
 
-    # Badge da ROMHACK / Jogo
-    $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 26 -MinSize 18 -MaxWidth 960
-    $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(40, 200, 1000, 52)), $FmtCenter)
+    # Badge da ROMHACK / Jogo (area segura central para nao cortar no feed mobile!)
+    $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 24 -MinSize 16 -MaxWidth 740
+    $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 200, 760, 52)), $FmtCenter)
     $FontBadge.Dispose()
 
-    # Headline chamativa do Gol
-    $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 48 -MinSize 28 -MaxWidth 980
-    $Gfx.DrawString($Item.headline, $FontHead, $BrushYellow, (New-Object System.Drawing.RectangleF(40, 272, 1000, 100)), $FmtCenter)
+    # Headline chamativa do Gol (margem lateral segura de 160px de cada lado para feed mobile)
+    $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 40 -MinSize 22 -MaxWidth 740
+    $Gfx.DrawString($Item.headline, $FontHead, $BrushYellow, (New-Object System.Drawing.RectangleF(160, 272, 760, 100)), $FmtCenter)
     $FontHead.Dispose()
 
     # Barra de confronto logo acima do video
-    $Gfx.FillRectangle($BrushRed, 120, 394, 840, 66)
-    $Gfx.DrawRectangle($PenYellow2, 120, 394, 840, 66)
-    $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 34 -MinSize 22 -MaxWidth 800
-    $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushWhite, (New-Object System.Drawing.RectangleF(120, 394, 840, 66)), $FmtCenter)
+    $Gfx.FillRectangle($BrushRed, 170, 394, 740, 66)
+    $Gfx.DrawRectangle($PenYellow2, 170, 394, 740, 66)
+    $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 30 -MinSize 18 -MaxWidth 700
+    $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushWhite, (New-Object System.Drawing.RectangleF(170, 394, 740, 66)), $FmtCenter)
     $FontMatch.Dispose()
 
     # RODAPE (1433..1920)
