@@ -8,7 +8,7 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("Login", "Status", "AtualizarCanal", "ExtrairFrames", "PostarVideo", "AtualizarVideo", "DeletarVideo", "GerarThumb", "GerarModelosJogos", "ListarAgenda")]
+    [ValidateSet("Login", "Status", "AtualizarCanal", "ExtrairFrames", "PostarVideo", "AtualizarVideo", "DeletarVideo", "GerarThumb", "GerarModelosJogos", "ListarAgenda", "PostarComentariosPendentes")]
     [string]$Acao,
 
     [string]$Jogo = "Auto",
@@ -49,6 +49,79 @@ $FramesDir  = Join-Path $PSScriptRoot "..\.secrets\frames"
 $LogoPath   = Join-Path $PSScriptRoot "..\identidade-visual\01-logos-e-avatar\logo-oficial-skimboll2001.png"
 $ThumbsDir  = Join-Path $PSScriptRoot "..\identidade-visual\03-thumbnails-templates"
 $AgendaPath = Join-Path $PSScriptRoot "..\agenda-publicacoes.json"
+$PendingCommentsPath = Join-Path $PSScriptRoot "..\comentarios-pendentes.json"
+
+# Links oficiais de download das ROMs (quando houver post dessa ROM, comenta-se APENAS o link)
+$RomDownloadLinks = @{
+    "FutebolBrasileiro2008" = "https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file"
+    "FutbolArgentino96"     = "https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file"
+    "WorldCup1998"          = "https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file"
+}
+
+function Get-RomDownloadLink([string]$Text) {
+    if (-not $Text) { return $null }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2008") { return $RomDownloadLinks["FutebolBrasileiro2008"] }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*argentino.*96|campeonato\s*argentino.*96") { return $RomDownloadLinks["FutbolArgentino96"] }
+    if ($Text -match "(?i)world[\s_]*cup.*(1998|98)|copa[\s_]*do[\s_]*mundo.*(1998|98)|francia\s*98") { return $RomDownloadLinks["WorldCup1998"] }
+    return $null
+}
+
+function Save-PendingRomComment {
+    param([string]$VideoId, [string]$DownloadUrl, [string]$PublishAt, [string]$Titulo)
+    $List = @()
+    if (Test-Path $PendingCommentsPath) {
+        try {
+            $Ex = Get-Content $PendingCommentsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($Ex) { $List = @($Ex) }
+        } catch {}
+    }
+    if ($List | Where-Object { $_.videoId -eq $VideoId }) { return }
+    $List += [PSCustomObject]@{
+        videoId     = $VideoId
+        downloadUrl = $DownloadUrl
+        publishAt   = $PublishAt
+        titulo      = $Titulo
+        status      = "pending"
+    }
+    [System.IO.File]::WriteAllText($PendingCommentsPath, ($List | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Invoke-PostRomDownloadComment {
+    param([string]$Token, [string]$VideoId, [string]$DownloadUrl, [string]$PublishAt = "", [string]$Titulo = "")
+    if (-not $DownloadUrl -or -not $VideoId) { return $false }
+
+    $CommentObj = @{
+        snippet = @{
+            videoId         = $VideoId
+            topLevelComment = @{
+                snippet = @{
+                    textOriginal = $DownloadUrl
+                }
+            }
+        }
+    }
+    $TmpFile = Join-Path $PSScriptRoot "..\.secrets\temp-comment.json"
+    $ResFile = Join-Path $PSScriptRoot "..\.secrets\temp-comment-res.json"
+    [System.IO.File]::WriteAllText($TmpFile, ($CommentObj | ConvertTo-Json -Depth 6 -Compress), (New-Object System.Text.UTF8Encoding($false)))
+
+    & curl.exe -s -S -X POST "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet" `
+        -H "Authorization: Bearer $Token" `
+        -H "Content-Type: application/json; charset=UTF-8" `
+        --data-binary "@$TmpFile" `
+        -o $ResFile
+
+    $Raw = Get-Content $ResFile -Raw -ErrorAction SilentlyContinue
+    Remove-Item $TmpFile, $ResFile -Force -ErrorAction SilentlyContinue
+
+    if ($Raw -and $Raw -notmatch '"error"') {
+        Write-Host "Comentario automatico com link da ROM postado em $VideoId ($DownloadUrl)" -ForegroundColor Green
+        return $true
+    } else {
+        Write-Warning "Nao foi possivel comentar agora em $VideoId (provavelmente agendado/privado ou escopo): salvo em comentarios-pendentes.json"
+        Save-PendingRomComment -VideoId $VideoId -DownloadUrl $DownloadUrl -PublishAt $PublishAt -Titulo $Titulo
+        return $false
+    }
+}
 
 function Get-NextScheduleSlot {
     # Horarios fixos da agenda do canal: 06:00 e 17:30 (horario de Brasilia -03:00)
@@ -260,6 +333,11 @@ function Get-GameProfile {
             $ExtraSeo     += ", ISSD Futebol Brasileiro 98, Futebol Brasileiro 98, Futbol Brasileiro 98, Cleber Machado, Narracao Cleber Machado, Brasil 97, America B, Ronaldo Fenomeno, Futebol Anos 90, ROMHACK"
             $ExtraHash    += " #FutebolBrasileiro98 #CleberMachado #Brasil97 #RonaldoFenomeno #ROMHACK"
             $ExtraTags    += @("ISSD Futebol Brasileiro 98", "Futebol Brasileiro 98", "Cleber Machado ISSD", "Brasil 97")
+        } elseif ($AnoFinal -eq "2008") {
+            $BoxArtBg      = "bg-boxart-futebol-brasileiro-2008.png"
+            $ExtraSeo     += ", ISSD Futebol Brasileiro 2008, Futebol Brasileiro 2008, Futbol Brasileiro 2008, Cleber Machado, Narracao Cleber Machado, Brasileirao 2008, Campeonato Brasileiro 2008, ROMHACK"
+            $ExtraHash    += " #FutebolBrasileiro2008 #Brasileirao2008 #CleberMachado #ROMHACK"
+            $ExtraTags    += @("ISSD Futebol Brasileiro 2008", "Futebol Brasileiro 2008", "Brasileirao 2008", "Cleber Machado ISSD")
         } else {
             $BoxArtBg      = "bg-boxart-futebol-brasileiro-2010.png"
             $ExtraSeo     += ", ISSD Futebol Brasileiro$SufixoAno, Futebol Brasileiro $AnoFinal, Campeonato Brasileiro ISSD, Brasileirao, Futbol Brasileiro $AnoFinal, ROMHACK"
@@ -337,6 +415,11 @@ $IssdTeamKeywords = @{
     "Internacional"      = "Sport Club Internacional, Internacional, Inter-RS, Colorado, Beira-Rio, Porto Alegre, Tinga, Alecsandro, Leandro Damiao, Derley, D'Alessandro, Gre-Nal, Libertadores 2010"
     "Gremio"             = "Gremio, Gremio FBPA, Imortal Tricolor, Tricolor Gaucho, Estadio Olimpico, Arena do Gremio, Porto Alegre, Fabio Rochemback, Classico Gre-Nal, Grenal"
     "RiverPlate"         = "Club Atletico River Plate, River Plate, Los Millonarios, La Banda Roja, Estadio Monumental, Buenos Aires, Enzo Francescoli, Hernan Diaz, Roberto Monserrat, Ortega, Crespo, Libertadores 1996"
+    "Flamengo"           = "Clube de Regatas do Flamengo, Flamengo, Mengao, Rubro-Negro, Maracana, Rio de Janeiro, Romario, Rodrigo, Djair, Ronaldão, Futbol Argentino 96, ISSD"
+    "RosarioCentral"     = "Club Atletico Rosario Central, Rosario Central, Los Canallas, Gigante de Arroyito, Rosario, Argentina, Boasso, Loeschbor, Diaz, Futbol Argentino 96, ISSD"
+    "Independiente"      = "Club Atletico Independiente, Independiente, El Rojo, Rey de Copas, Avellaneda, Estadio Libertadores de America, Albeiro Usuriaga, Molina, Guerrero, Classico de Avellaneda, Futbol Argentino 96"
+    "Racing"             = "Racing Club de Avellaneda, Racing Club, La Academia, El Cilindro, Presidente Peron, Avellaneda, Esteban Fuertes, Brusco, Classico de Avellaneda, Futbol Argentino 96"
+    "Sport"              = "Sport Club do Recife, Sport Recife, Leao da Ilha, Ilha do Retiro, Recife, Pernambuco, Enilton, Igor, Copa do Brasil 2008, Brasileirao 2008, Futebol Brasileiro 2008"
     "Estonia"            = "Estonia, Selecao da Estonia, Eesti Jalgpallikoondis, Sinisargid, Tallinn, A. Le Coq Arena, Jorvik, Farsten, ISSD Extended"
     "Uruguay"            = "Uruguay, Uruguai, La Celeste, Seleccion Uruguaya, AUF, Estadio Centenario, Montevideo, F. Valverde, D. Nunez, Darwin Nunez, Federico Valverde, World Cup 2026"
     "Uruguai"            = "Uruguay, Uruguai, La Celeste, Seleccion Uruguaya, AUF, Estadio Centenario, Montevideo, F. Valverde, D. Nunez, Darwin Nunez, Federico Valverde, World Cup 2026"
@@ -345,7 +428,12 @@ $IssdTeamKeywords = @{
 
 $IssdTeamProfiles = @{
     "Barcelona"          = "FC BARCELONA (Blaugrana - Catalunha, Espanha): Fundado em 1899 e mandando seus jogos no lendario Camp Nou, o Barcelona de 2010 e lembrado como um dos maiores esquadroes da historia do futebol mundial (multicampeao espanhol, europeu e mundial). Na partida pelo ISSD Futebol Brasileiro 2010, veste seu tradicional manto azul-grená e conta com craques como Andres Iniesta (camisa 8) e David Villa (autor do primeiro gol da partida no 1o tempo)."
-    "Internacional"      = "SPORT CLUB INTERNACIONAL (Colorado / Clube do Povo - Porto Alegre-RS): Fundado em 4 de abril de 1909 e sediado no gigante Estadio Beira-Rio, o Internacional viveu em 2010 um ano magico com a conquista do Bicampeonato da Copa Libertadores da America (alem do Mundial de Clubes de 2006, onde derrotou justamente o Barcelona!). No ISSD Futebol Brasileiro 2010, o Colorado brilha com nomes como Tinga (camisa 7), Alecsandro, Derley (camisa 12) e o artilheiro Leandro Damiao."
+    "Internacional"      = "SPORT CLUB INTERNACIONAL (Colorado / Clube do Povo - Porto Alegre-RS): Fundado em 4 de abril de 1909 e sediado no Estadio Beira-Rio, o Internacional e campeao mundial (2006), bicampeao da Libertadores (2006 e 2010), tricampeao brasileiro e campeao da Copa Sul-Americana de 2008. Vestindo seu classico manto vermelho e branco, brilha tanto em 2008 (com Nilmar, Alex camisa 10 e Gil, virando sobre o Sport com 20 chutes a gol) quanto em 2010 (com Tinga, Alecsandro e Leandro Damiao)."
+    "Sport"              = "SPORT CLUB DO RECIFE (Leao da Ilha - Recife-PE): Fundado em 13 de maio de 1905 e mandando suas partidas na vibrante Ilha do Retiro, o Sport e um dos maiores clubes do Nordeste, campeao brasileiro de 1987 e campeao da Copa do Brasil exatamente em 2008! Vestindo suas tradicionais listras horizontais rubro-negras, abre o placar contra o Internacional com Enilton no ISSD Futebol Brasileiro 2008 (Narracao Cleber Machado)."
+    "Flamengo"           = "CLUBE DE REGATAS DO FLAMENGO (Mengao / Rubro-Negro - Rio de Janeiro-RJ): Fundado em 17 de novembro de 1895 e casa da maior torcida do Brasil no lendario Maracana, o Flamengo e multicampeao brasileiro, da Libertadores e campeao mundial (1981). No ISSD Futbol Argentino 96, entra em campo liderado pelo lendario artilheiro Romario (camisa 9, autor de dois gols), Rodrigo (MF #8) e Djair, disparando 22 chutes a gol e buscando uma virada heroica por 3 a 2 sobre o Rosario Central mesmo com dois jogadores expulsos!"
+    "RosarioCentral"     = "CLUB ATLETICO ROSARIO CENTRAL (Los Canallas - Rosario, Argentina): Fundado em 24 de dezembro de 1889 na cidade de Rosario e sediado no fervente Gigante de Arroyito, o Rosario Central veste suas classicas listras verticais em azul e amarelo, e multicampeao argentino e campeao da Copa Conmebol de 1995. No ISSD Futbol Argentino 96, da trabalho ao Flamengo com dois gols de Boasso (MF #9) ainda no 1o tempo."
+    "Independiente"      = "CLUB ATLETICO INDEPENDIENTE (El Rojo / Rey de Copas - Avellaneda, Argentina): Fundado em 1o de janeiro de 1905 em Avellaneda (Grande Buenos Aires) e sediado no Estadio Libertadores de America, o Independiente e o maior campeao da historia da Copa Libertadores (7 titulos) e bicampeao mundial. No Classico de Avellaneda pelo ISSD Futbol Argentino 96, protagoniza um massacre historico de 6 a 1 sobre o Racing com 33 finalizacoes, puxado por um poker (4 gols!) do colombiano Albeiro 'El Palomo' Usuriaga, alem de gols de Molina e Guerrero."
+    "Racing"             = "RACING CLUB DE AVELLANEDA (La Academia - Avellaneda, Argentina): Fundado em 25 de marco de 1903 e sediado no historico Estadio Presidente Peron ('El Cilindro'), a poucos metros do rival Independiente, o Racing veste azul celeste e branco, foi o primeiro clube argentino campeao mundial (1967) e campeao da Supercopa Sul-Americana. No Classico de Avellaneda pelo ISSD Futbol Argentino 96, conta com Esteban Fuertes (FW #11, autor do gol de honra) e o defensor Brusco."
     "Gremio"             = "GREMIO FOOT-BALL PORTO ALEGRENSE (Imortal Tricolor - Porto Alegre-RS): Fundado em 15 de setembro de 1903 em Porto Alegre, o Gremio (Tricampeao da Libertadores, Campeao Mundial em 1983 e Pentacampeao da Copa do Brasil) veste suas tradicionais listras verticais em azul celeste, preto e branco e protagoniza com o Internacional o lendario Classico Gre-Nal. Na partida pelo ISSD Futebol Brasileiro 2010, conta com o meio-campista Fabio Rochemback (camisa 8) e finaliza 12 vezes ao gol."
     "RiverPlate"         = "CLUB ATLETICO RIVER PLATE (Los Millonarios / La Banda Roja - Buenos Aires, Argentina): Fundado em 25 de maio de 1901 e mandando seus jogos no historico Estadio Monumental de Nunez, o River Plate e o maior campeao do Campeonato Argentino e tetracampeao da Libertadores (incluindo o lendario titulo de 1996!). No ISSD Futbol Argentino 96, veste sua iconica camisa branca com a faixa diagonal vermelha e conta com lendas como o Principe Enzo Francescoli (camisa 10), Roberto 'El Diablo' Monserrat (camisa 8) e Hernan Diaz (camisa 2)."
     "Estonia"            = "ESTONIA (Eesti Jalgpallikoondis - Sinisargid / The Blueshirts): Fundada em 1921 (EJL) e sediada em Tallinn (A. Le Coq Arena), a Selecao da Estonia representa o pais baltico com as tradicionais cores azul, preto e branco de sua bandeira nacional. Estreando como selecao expandida no projeto ISSD Extended, a equipe estoniana entra em campo liderada pelo atacante Jorvik (camisa 10) e pelo meio-campista Farsten (camisa 6), somando 6 finalizacoes diante da Selecao Alema."
@@ -1042,7 +1130,7 @@ function Get-AccessToken {
 
 function Invoke-OAuthLogin {
     $RedirectUri = "http://localhost:8085/"
-    $Scopes = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube"
+    $Scopes = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl"
     $AuthUrl = "https://accounts.google.com/o/oauth2/v2/auth?client_id=$ClientId&redirect_uri=$([uri]::EscapeDataString($RedirectUri))&response_type=code&scope=$([uri]::EscapeDataString($Scopes))&access_type=offline&prompt=select_account%20consent"
 
     $Listener = [System.Net.HttpListener]::new()
@@ -1085,6 +1173,48 @@ switch ($Acao) {
         $Info = $Canal.items[0]
         Write-Host "Canal conectado: $($Info.snippet.title) (ID: $($Info.id))" -ForegroundColor Cyan
         Write-Host "Inscritos: $($Info.statistics.subscriberCount) | Videos: $($Info.statistics.videoCount)" -ForegroundColor Yellow
+    }
+
+    "PostarComentariosPendentes" {
+        if (-not (Test-Path $PendingCommentsPath)) {
+            Write-Host "Nenhum comentario pendente registrado." -ForegroundColor Yellow
+            return
+        }
+        $Token = Get-AccessToken
+        $Items = @(Get-Content $PendingCommentsPath -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $PostedCount = 0
+        foreach ($it in $Items) {
+            if ($it.status -eq "posted") { continue }
+            $CommentObj = @{
+                snippet = @{
+                    videoId         = $it.videoId
+                    topLevelComment = @{
+                        snippet = @{
+                            textOriginal = $it.downloadUrl
+                        }
+                    }
+                }
+            }
+            $TmpFile = Join-Path $PSScriptRoot "..\.secrets\temp-comment.json"
+            $ResFile = Join-Path $PSScriptRoot "..\.secrets\temp-comment-res.json"
+            [System.IO.File]::WriteAllText($TmpFile, ($CommentObj | ConvertTo-Json -Depth 6 -Compress), (New-Object System.Text.UTF8Encoding($false)))
+            & curl.exe -s -S -X POST "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet" `
+                -H "Authorization: Bearer $Token" `
+                -H "Content-Type: application/json; charset=UTF-8" `
+                --data-binary "@$TmpFile" `
+                -o $ResFile
+            $Raw = Get-Content $ResFile -Raw -ErrorAction SilentlyContinue
+            Remove-Item $TmpFile, $ResFile -Force -ErrorAction SilentlyContinue
+            if ($Raw -and $Raw -notmatch '"error"') {
+                $it.status = "posted"
+                $PostedCount++
+                Write-Host "[OK] Comentario com link da ROM postado em $($it.videoId)" -ForegroundColor Green
+            } else {
+                Write-Warning "[AGUARDANDO] Video $($it.videoId) ainda nao aceitou comentario (provavelmente agendado/privado)."
+            }
+        }
+        [System.IO.File]::WriteAllText($PendingCommentsPath, ($Items | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+        Write-Host "Total de comentarios pendentes postados agora: $PostedCount" -ForegroundColor Cyan
     }
 
     "DeletarVideo" {
@@ -1293,6 +1423,12 @@ switch ($Acao) {
 
         $StatusFinal = if ($DataPublicacao) { "scheduled ($DataPublicacao)" } else { $Privacidade }
         Save-AgendaEntry -VideoId $VideoResp.id -Titulo $Seo.Titulo -Arquivo $VideoFile.Name -Status $StatusFinal -PublishAt $DataPublicacao
+
+        # Se a ROM possuir link oficial de download cadastrado, posta comentario imediato contendo APENAS o link
+        $RomUrl = Get-RomDownloadLink "$($Profile.NomeCompleto) $VersaoRom $($RawVideoFile.Name)"
+        if ($RomUrl) {
+            [void](Invoke-PostRomDownloadComment -Token $Token -VideoId $VideoResp.id -DownloadUrl $RomUrl -PublishAt $DataPublicacao -Titulo $Seo.Titulo)
+        }
 
         Write-Host "======================================================" -ForegroundColor Green
         Write-Host "VIDEO ENVIADO COM SUCESSO!" -ForegroundColor Green

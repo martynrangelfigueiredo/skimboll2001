@@ -19,9 +19,10 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
   - `ISSD Deutscher Fussball - ANO` (Campeonato Alemão ROMHACK)
   - `ISSD Champions League - ANO` (Champions League ROMHACK)
   - `ISSD Mundial de Clubes - ANO` (Mundial de Clubes ROMHACK)
-  - `ISSD World Cup - ANO` (Copa do Mundo ROMHACK / Equipe Falcon)
+  - `ISSD World Cup - ANO` (Copa do Mundo ROMHACK / Equipe Falcon ou World Cup 1998 - França)
   - `ISSD Campeonato Brasileiro 95`, `96`, `97`, `98`, `99`
-  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`
+  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2008`, `2010`
+  - `ISSD Fútbol Argentino 96`
   - `ISSD Ronaldinho Soccer - ANO`
   - `ISSD Extended Brasil Popular - ANO` (Campeonato Brasileiro com muitos times ROMHACK)
   - `ISSD Extended` (jogo normal com mais seleções atualizadas)
@@ -35,6 +36,15 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
 1. **Detecção Automática nos Últimos Segundos:** Quando o usuário colocar vídeos em `videos/` e pedir para postar ou agendar, **não pergunte qual foi a partida nem o placar**. Execute `-Acao ExtrairFrames` no `scripts/youtube.ps1` e leia as imagens geradas em `.secrets/frames/` para identificar os dois times, a ROMHACK e o placar final.
 2. **Thumbnail Estilo Box-Art 16-Bit Sempre Criada por Jogo/Partida:** Gere sempre a thumbnail (`1280×720`) no estilo **Box-Art 16-Bit** de acordo com o jogo e as equipes da partida, com o placar final em destaque na barra inferior e o quadro in-game do placar final.
 3. **Falar Sempre Sobre as Equipes em Campo:** Em toda publicação (tanto na descrição do vídeo no YouTube via `scripts/youtube.ps1` quanto na resposta ao usuário), apresente sempre um resumo sobre as duas equipes que jogam (história, cidade/região, estádio, cores tradicionais, apelidos e destaques na partida).
-4. **Agenda Fixa de Publicação (06:00 e 17:30):** O canal publica vídeos sempre às **06:00** e às **17:30** (`-03:00`). Use a flag `-AgendarProximoSlot` (ou `-DataPublicacao "YYYY-MM-DDTHH:mm:ss-03:00"`) no `scripts/youtube.ps1` para agendar diretamente na API do YouTube (`publishAt`) e registrar em `agenda-publicacoes.json`.
-5. **Vídeos Fora do Git:** Todos os vídeos (`.mkv`, `.mp4`) devem ficar em `videos/` e permanecer no `.gitignore`.
-6. **Commit & Push Sempre:** Após qualquer alteração em scripts, documentação, `agenda-publicacoes.json` ou templates, faça sempre `git add`, `git commit` e `git push`.
+4. **Agenda Fixa de Publicação (06:00 e 17:30) e Máximo de 3 Shorts por Dia:**
+   - Partidas completas são publicadas sempre às **06:00** e às **17:30** (`-03:00`). Use a flag `-AgendarProximoSlot` (ou `-DataPublicacao "YYYY-MM-DDTHH:mm:ss-03:00"`) no `scripts/youtube.ps1` para agendar diretamente na API do YouTube (`publishAt`) e registrar em `agenda-publicacoes.json`.
+   - **YouTube Shorts:** Publique/agende **no máximo 3 Shorts por dia** (ex.: `09:00`, `14:00` e `19:30` `-03:00`).
+5. **Links de Download das ROMs e Comentário Automático (SOMENTE o Link):**
+   - Sempre que postar vídeo ou Short de uma ROM com link cadastrado abaixo, adicione um **comentário rápido logo após o post contendo APENAS o link para download (sem mais texto)**:
+     - **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`
+     - **ISSD Fútbol Argentino 96:** `https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file`
+     - **ISSD World Cup 1998 - França:** `https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file`
+6. **Variedade Criativa de Texto (OBRIGATÓRIO):**
+   - Varie sempre bastante os títulos, chamadas das thumbnails/Shorts e descrições! **Não repita expressões clichês** (como *"no apagar das luzes"*). Alterne naturalmente entre expressões variadas como *"no finalzinho"*, *"nos acréscimos"*, *"no último suspiro"*, *"na reta final"*, *"estouro do cronômetro"*, *"bomba no ângulo"*, *"golaço de placa"*, *"virada emocionante"*, *"frieza na cara do gol"*, etc.
+7. **Vídeos Fora do Git:** Todos os vídeos (`.mkv`, `.mp4`) devem ficar em `videos/` e permanecer no `.gitignore`.
+8. **Commit & Push Sempre:** Após qualquer alteração em scripts, documentação, `agenda-publicacoes.json`, `shorts-fila.json` ou templates, faça sempre `git add`, `git commit` e `git push`.

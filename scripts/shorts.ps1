@@ -19,9 +19,57 @@ $ErrorActionPreference = "Stop"
 $RepoRoot   = Split-Path -Parent $PSScriptRoot
 $FilaPath   = Join-Path $RepoRoot "shorts-fila.json"
 $AgendaPath = Join-Path $RepoRoot "agenda-publicacoes.json"
+$PendingCommentsPath = Join-Path $RepoRoot "comentarios-pendentes.json"
 $ShortsDir  = Join-Path $RepoRoot "videos\shorts"
 $OverlayDir = Join-Path $RepoRoot ".secrets\shorts-overlays"
 $VaultPath  = Join-Path $RepoRoot ".secrets\youtube-vault.dpapi.xml"
+
+$RomDownloadLinks = @{
+    "FutebolBrasileiro2008" = "https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file"
+    "FutbolArgentino96"     = "https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file"
+    "WorldCup1998"          = "https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file"
+}
+
+function Get-RomDownloadLink([string]$Text) {
+    if (-not $Text) { return $null }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2008") { return $RomDownloadLinks["FutebolBrasileiro2008"] }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*argentino.*96|campeonato\s*argentino.*96") { return $RomDownloadLinks["FutbolArgentino96"] }
+    if ($Text -match "(?i)world[\s_]*cup.*(1998|98)|copa[\s_]*do[\s_]*mundo.*(1998|98)|francia\s*98") { return $RomDownloadLinks["WorldCup1998"] }
+    return $null
+}
+
+function Invoke-PostShortRomComment {
+    param([string]$Token, [string]$VideoId, [string]$DownloadUrl, [string]$PublishAt, [string]$Titulo)
+    if (-not $DownloadUrl -or -not $VideoId) { return }
+    $CommentObj = @{
+        snippet = @{
+            videoId         = $VideoId
+            topLevelComment = @{ snippet = @{ textOriginal = $DownloadUrl } }
+        }
+    }
+    $TmpC = Join-Path $RepoRoot ".secrets\temp-short-comment.json"
+    $ResC = Join-Path $RepoRoot ".secrets\temp-short-comment-res.json"
+    [System.IO.File]::WriteAllText($TmpC, ($CommentObj | ConvertTo-Json -Depth 6 -Compress), (New-Object System.Text.UTF8Encoding($false)))
+    & curl.exe -s -S -X POST "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet" `
+        -H "Authorization: Bearer $Token" `
+        -H "Content-Type: application/json; charset=UTF-8" `
+        --data-binary "@$TmpC" `
+        -o $ResC
+    $Raw = Get-Content $ResC -Raw -ErrorAction SilentlyContinue
+    Remove-Item $TmpC, $ResC -Force -ErrorAction SilentlyContinue
+    if ($Raw -and $Raw -notmatch '"error"') {
+        Write-Host "  [COMENTARIO ROM] Link postado em $VideoId" -ForegroundColor DarkCyan
+    } else {
+        $List = @()
+        if (Test-Path $PendingCommentsPath) {
+            try { $Ex = Get-Content $PendingCommentsPath -Raw -Encoding UTF8 | ConvertFrom-Json; if ($Ex) { $List = @($Ex) } } catch {}
+        }
+        if (-not ($List | Where-Object { $_.videoId -eq $VideoId })) {
+            $List += [PSCustomObject]@{ videoId = $VideoId; downloadUrl = $DownloadUrl; publishAt = $PublishAt; titulo = $Titulo; status = "pending" }
+            [System.IO.File]::WriteAllText($PendingCommentsPath, ($List | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+        }
+    }
+}
 
 function Find-Ffmpeg {
     $cmd = Get-Command "ffmpeg" -ErrorAction SilentlyContinue
@@ -358,6 +406,11 @@ switch ($Acao) {
 
             Save-AgendaEntry -VideoId $RespObj.id -Titulo $item.title -Arquivo $FileObj.Name -Status $StatusLabel -PublishAt $(if ($UseSchedule) { $item.publishAt } else { "" })
             Write-Host "  [SUCESSO] https://youtube.com/shorts/$($RespObj.id) ($StatusLabel)" -ForegroundColor Green
+
+            $RomUrl = Get-RomDownloadLink "$($item.game) $($item.sourceVideo) $($item.title)"
+            if ($RomUrl) {
+                Invoke-PostShortRomComment -Token $Token -VideoId $RespObj.id -DownloadUrl $RomUrl -PublishAt $(if ($UseSchedule) { $item.publishAt } else { "" }) -Titulo $item.title
+            }
         }
 
         Write-Host "Total de Shorts enviados nesta execucao: $Enviados" -ForegroundColor Yellow
