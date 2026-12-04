@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Gerador e Publicador em Lote de YouTube Shorts (9:16 1080x1920 60fps Pixel-Perfect) - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -177,10 +177,11 @@ function New-ShortOverlayPng {
 function Build-ShortDescription($Item) {
     $Star = [char]0x2605
     $Line = ([string][char]0x2501) * 30
+    $FullLinkLine = if ($Item.fullVideoId) { "PARTIDA COMPLETA EM 1440p60: https://youtu.be/$($Item.fullVideoId)" } else { "PARTIDAS COMPLETAS EM 1440p60 NO CANAL: https://www.youtube.com/@skimboll2001" }
     $Lines = @(
         "$($Item.headline) | $($Item.matchLabel) | $($Item.game) #Shorts",
         "",
-        "PARTIDA COMPLETA EM 1440p60: https://youtu.be/$($Item.fullVideoId)",
+        $FullLinkLine,
         "INSCREVA-SE NO CANAL SKIMBOLL2001: https://www.youtube.com/@skimboll2001?sub_confirmation=1",
         "",
         $Item.extraNote,
@@ -219,7 +220,7 @@ switch ($Acao) {
                 continue
             }
             $SrcPath = Join-Path $RepoRoot $item.sourceVideo
-            if (-not (Test-Path $SrcPath)) {
+            if (-not (Test-Path -LiteralPath $SrcPath)) {
                 throw "Video fonte nao encontrado: $SrcPath"
             }
             $OverlayPng = Join-Path $OverlayDir "$($item.slug).png"

@@ -255,11 +255,18 @@ function Get-GameProfile {
         $NomeCurto     = "FUTEBOL BRASILEIRO$SufixoAno"
         $NomeCompleto  = "ISSD Futebol Brasileiro$SufixoAno"
         $SubThumb      = "ISSD FUTEBOL BRASILEIRO$SufixoAno • 16-BIT"
-        $BoxArtBg      = "bg-boxart-futebol-brasileiro-2010.png"
+        if ($AnoFinal -eq "98") {
+            $BoxArtBg      = "bg-boxart-futebol-brasileiro-98.png"
+            $ExtraSeo     += ", ISSD Futebol Brasileiro 98, Futebol Brasileiro 98, Futbol Brasileiro 98, Cleber Machado, Narracao Cleber Machado, Brasil 97, America B, Ronaldo Fenomeno, Futebol Anos 90, ROMHACK"
+            $ExtraHash    += " #FutebolBrasileiro98 #CleberMachado #Brasil97 #RonaldoFenomeno #ROMHACK"
+            $ExtraTags    += @("ISSD Futebol Brasileiro 98", "Futebol Brasileiro 98", "Cleber Machado ISSD", "Brasil 97")
+        } else {
+            $BoxArtBg      = "bg-boxart-futebol-brasileiro-2010.png"
+            $ExtraSeo     += ", ISSD Futebol Brasileiro$SufixoAno, Futebol Brasileiro $AnoFinal, Campeonato Brasileiro ISSD, Brasileirao, Futbol Brasileiro $AnoFinal, ROMHACK"
+            $ExtraHash    += " #FutebolBrasileiro #FutebolBrasileiro$AnoFinal #Brasileirao #ROMHACK"
+            $ExtraTags    += @("ISSD Futebol Brasileiro$SufixoAno", "Futebol Brasileiro $AnoFinal", "Campeonato Brasileiro ISSD")
+        }
         $BoxTitleLines = @()
-        $ExtraSeo     += ", ISSD Futebol Brasileiro$SufixoAno, Futebol Brasileiro $AnoFinal, Campeonato Brasileiro ISSD, Brasileirao, Futbol Brasileiro $AnoFinal, ROMHACK"
-        $ExtraHash    += " #FutebolBrasileiro #FutebolBrasileiro$AnoFinal #Brasileirao #ROMHACK"
-        $ExtraTags    += @("ISSD Futebol Brasileiro$SufixoAno", "Futebol Brasileiro $AnoFinal", "Campeonato Brasileiro ISSD")
     }
     elseif ($Combined -match "(?i)f[uú]t(?:e)?bol\s*argentino|campeonato\s*argentino") {
         $NomeCurto     = "FUTBOL ARGENTINO$SufixoAno"
@@ -302,6 +309,8 @@ $IssdTeamKeywords = @{
     "Islandia"        = "Iceland, Islandia, Magnus, Bjarni, Selecao Islandesa, ISSD Extended"
     "Brasil"          = "Brazil, Allejo, Gomez, Beranco, Pardilla, Ferreira, Cicero, Roca, Santos, Silva, Ronaldo, Rivaldo, Roberto Carlos"
     "Brasil99"        = "Brazil 1999, Brasil 99, Ronaldo, Rivaldo, Christian, Roberto Carlos, Cafu, Dida, Emerson, Ze Roberto"
+    "Brasil97"        = "Brasil 97, Brazil 1997, Selecao Brasileira 97, Ronaldo, Ronaldo Fenomeno, Cafu, Roberto Carlos, Dunga, Giovanni, Juninho, Savio, Ze Elias, Marcio Santos, Antonio Carlos, Cleber Machado, Futebol Brasileiro 98"
+    "AmericaB"        = "America B, Selecao das Americas B, Americas All-Star, All Stars Americas, Ariel Ortega, Faustino Asprilla, Alexi Lalas, Futebol Brasileiro 98, Cleber Machado, ISSD"
     "Franca98"        = "France 1998, Franca 98, Zidane, Deschamps, Henry, Trezeguet, Barthez, Blanc, Thuram, Petit, Vieira"
     "Alemanha"        = "Germany, Kolle, Sieke, Kuhnert, Klahold, Bergmann, Strauss, Becker, Muller, Stein"
     "RepublicaTcheca" = "Czech Republic, Czech, Blazek, Nedved, Poborsky, Berger, Koller, Smicer"
@@ -347,6 +356,8 @@ $IssdTeamProfiles = @{
     "Uruguay"            = "URUGUAY / URUGUAI (La Celeste - AUF): Fundada em 1900 e sediada no lendario Estadio Centenario em Montevideu, a Selecao Uruguaia e tetracampea mundial reconhecida (Olimpiadas de 1924 e 1928 + Copas do Mundo de 1930 e 1950) e 15 vezes campea da Copa America, vestindo sua iconica camisa azul celeste ('La Celeste') com calcao preto. Na ROMHACK World Cup 2026 da Equipe Falcon (Falcon Team), conta com estrelas atuais como Federico Valverde (MF #8) e Darwin Nunez (FW #9), pressionando com 13 finalizacoes e 10 faltas sofridas diante da Alemanha."
     "Uruguai"            = "URUGUAI / URUGUAY (La Celeste - AUF): Fundada em 1900 e sediada no lendario Estadio Centenario em Montevideu, a Selecao Uruguaia e tetracampea mundial reconhecida (Olimpiadas de 1924 e 1928 + Copas do Mundo de 1930 e 1950) e 15 vezes campea da Copa America, vestindo sua iconica camisa azul celeste ('La Celeste') com calcao preto. Na ROMHACK World Cup 2026 da Equipe Falcon (Falcon Team), conta com estrelas atuais como Federico Valverde (MF #8) e Darwin Nunez (FW #9), pressionando com 13 finalizacoes diante da Alemanha."
     "Israel"             = "ISRAEL (Nivheret Yisrael / The Blue and Whites - IFA): Fundada em 1928 e mandando suas partidas em estadios como o Teddy Stadium (Jerusalem), Sammy Ofer Stadium (Haifa) e Bloomfield Stadium (Tel Aviv), a Selecao de Israel veste tradicionalmente azul e branco. Campea da Copa da Asia em 1964 e participante da Copa do Mundo de 1970, integra o catalogo expandido do ISSD Extended com jogadores como Omrani (FW #11), Nadron (MF #7) e o defensor Talmon (DF #5)."
+    "Brasil97"           = "BRASIL 97 (Selecao Brasileira de 1997 - Canarinho / Pentacampea Mundial): Sediada no Rio de Janeiro (CBF) e dona da lendaria camisa amarela com calcao azul e meiao branco, a Selecao Brasileira de 1997 foi campea da Copa America e da Copa das Confederacoes daquele ano, embalada pela genialidade de Ronaldo Fenomeno (camisa 9, melhor jogador do mundo). No ISSD Futebol Brasileiro 98 (Narracao Cleber Machado), o Brasil 97 entra em campo com Cafu, Antonio Carlos, Marcio Santos, Roberto Carlos, Dunga, Ze Elias, Giovanni, Ronaldo, Juninho e Savio, bombardeando com 20 finalizacoes e virando o placar para 2 a 1 com dois gols de Ronaldo (1oT 4:17 e 2oT 2:07) mesmo com um jogador expulso!"
+    "AmericaB"           = "AMERICA B (Selecao de Estrelas das Americas B - All-Star Team): Equipe especial de estrelas do continente americano presente na classica ROMHACK ISSD Futebol Brasileiro 98 (Narracao Cleber Machado). Vestindo seu marcante uniforme todo preto com detalhes em rosa/magenta e escudo verde e branco, reune craques lendarios das Americas dos anos 90 como o argentino Ariel Ortega (autor do primeiro gol da partida logo aos 0:50 do 1o tempo), o atacante colombiano Faustino Asprilla (FW #10) e o zagueiro norte-americano Alexi Lalas (DF #2)."
     "Antarctica"         = "ANTARCTICA (Antarctic Selection / Polar Continent XI): Representing the southernmost continent on Earth in ISSD Extended, wearing icy polar blue and white with the white continent silhouette flag. Drawing inspiration from real-life matches played by scientific research stations across the Antarctic ice (such as McMurdo, Rothera, and Esperanza Base), Antarctica features players like Hawker (MF #7), Solberg (DF #4), Sarmien, and Calder, firing 14 shots and scoring 3 goals in a thrilling 10-goal snow match."
     "EintrachtFrankfurt" = "EINTRACHT FRANKFURT: Fundado em 1899 em Frankfurt am Main (Hessen, Alemanha), o Eintracht Frankfurt (conhecido como 'Die Adler' - As Aguias - ou pela sigla SGE) manda seus jogos no tradicional Waldstadion (Deutsche Bank Park) e veste vermelho, preto e branco. E um dos clubes mais historicos da Alemanha, campeao alemao (1959), pentacampeao da Copa da Alemanha (DFB-Pokal) e bicampeao da Copa da UEFA / Europa League (1980 e 2022). Na partida, destaca-se com jogadores como Burkardt, Can Uzun e Ebnoutalib."
     "VFL1899Osnabruck"   = "VFL 1899 OSNABRUCK: Fundado em 17 de abril de 1899 na cidade de Osnabruck (Baixa Saxonia / Niedersachsen), o VfL 1899 Osnabruck e conhecido em toda a Alemanha como 'Die Lila-Weissen' (Os Lilas e Brancos) por seu iconico uniforme roxo e branco. Manda suas partidas no lendario estadio Bremer Brucke, famoso pela atmosfera vibrante de sua torcida. Na partida, conta com nomes como o goleiro Sauter, o meio-campista Jacobsen e Beck."
@@ -358,8 +369,8 @@ $IssdTeamProfiles = @{
 }
 
 function Resolve-TargetVideo([string]$InputPath) {
-    if ($InputPath -and (Test-Path $InputPath)) {
-        return (Get-Item (Resolve-Path $InputPath))
+    if ($InputPath -and (Test-Path -LiteralPath $InputPath)) {
+        return (Get-Item -LiteralPath (Resolve-Path -LiteralPath $InputPath).Path)
     }
     $Latest = Get-ChildItem -Path "$VideosDir\*", (Join-Path $PSScriptRoot "..\*") -Include "*.mkv", "*.mp4" -File -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending |
@@ -409,10 +420,10 @@ function Optimize-VideoForYouTube {
     $OutFileName = "$($InputVideo.BaseName)_${TargetQuality}60_HD.mp4"
     $OutFilePath = Join-Path $InputVideo.DirectoryName $OutFileName
 
-    if (Test-Path $OutFilePath) {
-        $Existing = Get-Item $OutFilePath
+    if (Test-Path -LiteralPath $OutFilePath) {
+        $Existing = Get-Item -LiteralPath $OutFilePath
         if ($Existing.Length -gt 10MB) {
-            Write-Host "Arquivo otimizado em $TargetQuality60 ja existe: $($Existing.Name) ($([math]::Round($Existing.Length / 1MB, 2)) MB)" -ForegroundColor Green
+            Write-Host "Arquivo otimizado em ${TargetQuality}60 ja existe: $($Existing.Name) ($([math]::Round($Existing.Length / 1MB, 2)) MB)" -ForegroundColor Green
             return $Existing
         }
     }
@@ -433,7 +444,7 @@ function Optimize-VideoForYouTube {
         -movflags +faststart `
         $OutFilePath
 
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $OutFilePath)) {
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $OutFilePath)) {
         Write-Host "Usando encoder CPU libx264 superfast..." -ForegroundColor Yellow
         & $FfmpegExe -y -loglevel warning -stats `
             -i $InputVideo.FullName `
@@ -445,7 +456,7 @@ function Optimize-VideoForYouTube {
             $OutFilePath
     }
 
-    return (Get-Item $OutFilePath)
+    return (Get-Item -LiteralPath $OutFilePath)
 }
 
 function Invoke-ExtractMatchFrames([System.IO.FileInfo]$VideoFile) {
