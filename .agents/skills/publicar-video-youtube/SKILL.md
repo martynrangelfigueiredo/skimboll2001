@@ -19,13 +19,13 @@ Siga este procedimento passo a passo sempre que o usuário colocar vídeos novos
 - Gravações brutas de emuladores 16-bit costumam vir em `256x224`, o que faria o YouTube travar o vídeo em `240p` borrado.
 - O `scripts/youtube.ps1` possui a função `Optimize-VideoForYouTube` (ativa por padrão com `-QualidadeUpload "1440p"`), que detecta vídeos abaixo de `1080p` e faz o **upscale automático para `2560x1440` a 60fps (`1440p60` 2K)** usando `scale=2560:1440:flags=neighbor` (Nearest-Neighbor Pixel-Perfect, mantendo cada pixel 100% nítido sem borrar) e aceleração de hardware (`h264_qsv`), forçando o codec **VP9** de alta taxa de bits no YouTube.
 
-## ⏰ Regra de Agendamento (06:00 e 17:30) e Limite de Shorts (Máx. 3/dia)
-- A agenda oficial de **partidas completas** publica vídeos sempre às **06:00** e às **17:30** (horário de Brasília `-03:00`).
-- **YouTube Shorts:** Agende/publique **no máximo 3 Shorts por dia** (ex.: `09:00`, `14:00` e `19:30` `-03:00`).
+## ⏰ Regra de Agendamento — Melhores Horários de Pico do YouTube (2 por Dia)
+- **NUNCA** publique de madrugada ou manhã cedo (como `06:00` ou domingo cedo). Tanto **partidas completas** quanto **Shorts** seguem **2 horários de pico por dia** (`-03:00`) conforme o dia da semana:
+  - **Partidas Completas (`-AgendarProximoSlot`):** Seg–Qui `12:00` / `19:00` | Sex `14:00` / `19:30` | Sáb `11:00` / `18:00` | Dom `11:30` / `18:30`.
+  - **YouTube Shorts (2/dia, intercalados):** Seg–Qui `13:00` / `20:30` | Sex `15:00` / `21:00` | Sáb `14:00` / `20:00` | Dom `15:00` / `20:30`.
 - **Variedade de Texto:** Varie sempre bastante títulos, chamadas e descrições — nunca repita clichês como *"no apagar das luzes"* (alterne entre *"no finalzinho"*, *"nos acréscimos"*, *"na reta final"*, *"no último lance"*, *"golaço de placa"*, etc.).
 - **Comentário Automático com Link da ROM (SOMENTE o link):** Ao publicar vídeos das ROMs com download cadastrado (`Futebol Brasileiro 2008`, `Fútbol Argentino 96`, `World Cup 1998 - França`), poste um comentário logo em seguida contendo **apenas o link da ROM (sem mais texto)** via `scripts/youtube.ps1` / `scripts/shorts.ps1`.
 - O agendamento é feito nativamente na API do YouTube (`status.privacyStatus = "private"` + `status.publishAt = "YYYY-MM-DDTHH:mm:ss-03:00"`), de modo que o próprio YouTube libera o vídeo no horário exato mesmo com o computador desligado.
-- Para agendar automaticamente no próximo slot livre (`06:00` ou `17:30`) após o último vídeo agendado em `agenda-publicacoes.json`, basta passar a flag `-AgendarProximoSlot` (ou `-DataPublicacao "YYYY-MM-DDTHH:mm:ss-03:00"`).
 
 ## Passo 1: Localizar o Vídeo e Extrair os Quadros Finais (`ffmpeg`)
 1. Se o usuário deixou o arquivo `.mkv` ou `.mp4` na raiz do projeto, mova-o para a pasta `videos/`.

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Publicador e Agendador Oficial Multi-Jogos & ROMHACKs - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -123,8 +123,18 @@ function Invoke-PostRomDownloadComment {
     }
 }
 
+function Get-PeakLongVideoSlotsForDay([DateTime]$Day) {
+    # Melhores horarios de pico no YouTube Brasil (-03:00) por dia da semana (2 por dia, sem madrugada/manha cedo)
+    switch ($Day.DayOfWeek) {
+        "Friday"   { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 14, 0, 0)),  (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 19, 30, 0))) }
+        "Saturday" { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 11, 0, 0)),  (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 18, 0, 0))) }
+        "Sunday"   { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 11, 30, 0)), (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 18, 30, 0))) }
+        default    { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 12, 0, 0)),  (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 19, 0, 0))) }
+    }
+}
+
 function Get-NextScheduleSlot {
-    # Horarios fixos da agenda do canal: 06:00 e 17:30 (horario de Brasilia -03:00)
+    # Horarios de pico da agenda oficial de partidas completas (2 por dia conforme o dia da semana, horario de Brasilia -03:00)
     $Now = Get-Date
     $LastScheduled = $Now
 
@@ -133,7 +143,7 @@ function Get-NextScheduleSlot {
             $AgendaItems = Get-Content $AgendaPath -Raw -Encoding UTF8 | ConvertFrom-Json
             foreach ($item in $AgendaItems) {
                 if ($item.publishAt) {
-                    # Ignora YouTube Shorts no calculo da fila de partidas completas (06:00 e 17:30)
+                    # Ignora YouTube Shorts no calculo da fila de partidas completas
                     if ($item.url -match "/shorts/" -or $item.titulo -match "(?i)#shorts") { continue }
                     $dt = [DateTime]::Parse($item.publishAt)
                     if ($dt -gt $LastScheduled) {
@@ -144,18 +154,14 @@ function Get-NextScheduleSlot {
         } catch {}
     }
 
-    # Encontrar o proximo slot (06:00 ou 17:30) estritamente apos $LastScheduled
+    # Encontrar o proximo slot de pico estritamente apos $LastScheduled
     $CandidateDate = $LastScheduled.Date
     for ($d = 0; $d -le 60; $d++) {
         $Day = $CandidateDate.AddDays($d)
-        $SlotMorning = New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 6, 0, 0)
-        $SlotEvening = New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 17, 30, 0)
-
-        if ($SlotMorning -gt $LastScheduled.AddMinutes(5)) {
-            return $SlotMorning.ToString("yyyy-MM-ddTHH:mm:ss-03:00")
-        }
-        if ($SlotEvening -gt $LastScheduled.AddMinutes(5)) {
-            return $SlotEvening.ToString("yyyy-MM-ddTHH:mm:ss-03:00")
+        foreach ($Slot in (Get-PeakLongVideoSlotsForDay $Day)) {
+            if ($Slot -gt $LastScheduled.AddMinutes(5)) {
+                return $Slot.ToString("yyyy-MM-ddTHH:mm:ss-03:00")
+            }
         }
     }
 }
@@ -648,7 +654,7 @@ function Build-MatchSeoData {
             )
         }
         $LinhasDesc += @(
-            "Leave a Like and subscribe to follow all full matches and retro tournaments on Skimboll2001 (new videos at 06:00 and 17:30)!",
+            "Leave a Like and subscribe to follow all full matches and retro tournaments on Skimboll2001 (2 new videos every day at peak hours)!",
             "",
             $LineSep,
             "$Star MATCH DETAILS & FINAL SCORE $Star",
@@ -692,7 +698,7 @@ function Build-MatchSeoData {
             )
         }
         $LinhasDesc += @(
-            "Deixe o Like e inscreva-se para acompanhar todas as partidas e torneios no canal Skimboll2001 (videos novos as 06:00 e as 17:30)!",
+            "Deixe o Like e inscreva-se para acompanhar todas as partidas e torneios no canal Skimboll2001 (2 videos novos todos os dias nos melhores horarios)!",
             "",
             $LineSep,
             "$Star FICHA DA PARTIDA & RESULTADO $Star",
@@ -1204,7 +1210,8 @@ switch ($Acao) {
             return
         }
         $Token = Get-AccessToken
-        $Items = @(Get-Content $PendingCommentsPath -Raw -Encoding UTF8 | ConvertFrom-Json)
+        $ItemsRaw = Get-Content $PendingCommentsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $Items = if ($ItemsRaw -is [System.Array]) { $ItemsRaw } else { @($ItemsRaw) }
         $PostedCount = 0
         foreach ($it in $Items) {
             if ($it.status -eq "posted") { continue }

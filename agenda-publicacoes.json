@@ -292,8 +292,8 @@
         "url":  "https://youtube.com/shorts/L8yVivS7dfI",
         "titulo":  "SIEKE FECHA O PLACAR! Germany 2 x 0 UAE (Emirados Árabes) | ISSD Extended #Shorts",
         "arquivo":  "SHORT_17_Germany_UAE_Sieke_2x0.mp4",
-        "status":  "scheduled (2026-12-06T09:00:00-03:00)",
-        "publishAt":  "2026-12-06T09:00:00-03:00",
+        "status":  "scheduled (2026-12-06T15:00:00-03:00)",
+        "publishAt":  "2026-12-06T15:00:00-03:00",
         "enviadoEm":  "2026-12-02T12:54:52-03:00"
     },
     {
@@ -301,8 +301,8 @@
         "url":  "https://youtube.com/shorts/aZ1upzTr8zs",
         "titulo":  "FRÖHLICH GARANTE A VITÓRIA! Alemanha 2 x 0 Estônia | ISSD Extended #Shorts",
         "arquivo":  "SHORT_18_Alemanha_Estonia_Frohlich_2x0.mp4",
-        "status":  "scheduled (2026-12-06T13:00:00-03:00)",
-        "publishAt":  "2026-12-06T13:00:00-03:00",
+        "status":  "scheduled (2026-12-06T20:30:00-03:00)",
+        "publishAt":  "2026-12-06T20:30:00-03:00",
         "enviadoEm":  "2026-12-02T12:54:58-03:00"
     },
     {
@@ -310,8 +310,8 @@
         "url":  "https://youtube.com/shorts/H9JzrECoCsM",
         "titulo":  "GOL NO APAGAR DAS LUZES! Serrano marca pelo Panamá contra a Alemanha | ISSD Extended #Shorts",
         "arquivo":  "SHORT_19_Alemanha_Panama_Serrano_UltimoSegundo.mp4",
-        "status":  "scheduled (2026-12-06T18:00:00-03:00)",
-        "publishAt":  "2026-12-06T18:00:00-03:00",
+        "status":  "scheduled (2026-12-07T13:00:00-03:00)",
+        "publishAt":  "2026-12-07T13:00:00-03:00",
         "enviadoEm":  "2026-12-02T12:55:05-03:00"
     },
     {
@@ -319,8 +319,152 @@
         "url":  "https://youtube.com/shorts/gbH5fpAs6ZA",
         "titulo":  "10 GOLS NA NEVE! O último gol de Germany 7 x 3 Antarctica | ISSD Extended #Shorts",
         "arquivo":  "SHORT_20_Germany_Antarctica_10oGol_7x3.mp4",
-        "status":  "scheduled (2026-12-06T21:00:00-03:00)",
-        "publishAt":  "2026-12-06T21:00:00-03:00",
+        "status":  "scheduled (2026-12-07T20:30:00-03:00)",
+        "publishAt":  "2026-12-07T20:30:00-03:00",
         "enviadoEm":  "2026-12-02T12:55:11-03:00"
+    },
+    {
+        "videoId":  "AQN-5OvAAfs",
+        "url":  "https://youtu.be/AQN-5OvAAfs",
+        "titulo":  "Brasil 97 2 x 1 América B | ISSD Futebol Brasileiro 98 | skimboll2001",
+        "arquivo":  "ISSD-Futbol Brasileiro 98 [CLÉBERMACHADO]-261203-172525 BRASIL 2x1 AMERICA B_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-05T06:00:00-03:00)",
+        "publishAt":  "2026-12-05T06:00:00-03:00",
+        "enviadoEm":  "2026-12-04T19:50:58-03:00"
+    },
+    {
+        "videoId":  "dh2CQywew3w",
+        "url":  "https://youtu.be/dh2CQywew3w",
+        "titulo":  "Sport 1 x 3 Internacional | ISSD Futebol Brasileiro 2008 | skimboll2001",
+        "arquivo":  "ISSD-Futbol Brasileiro 2008-261204-161225 SPORT 1x3 INTERNACIONAL_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-05T17:30:00-03:00)",
+        "publishAt":  "2026-12-05T17:30:00-03:00",
+        "enviadoEm":  "2026-12-04T20:02:31-03:00"
+    },
+    {
+        "videoId":  "ql1Y-wwtC6c",
+        "url":  "https://youtu.be/ql1Y-wwtC6c",
+        "titulo":  "Rosario Central 2 x 3 Flamengo | ISSD Fútbol Argentino 96 | skimboll2001",
+        "arquivo":  "ISSD-Futbol Argentino 96-261204-163805 ROSARIO 2x3 FLAMENGO_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-06T06:00:00-03:00)",
+        "publishAt":  "2026-12-06T06:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:17:07-03:00"
+    },
+    {
+        "videoId":  "g2ZQFpviWWI",
+        "url":  "https://youtu.be/g2ZQFpviWWI",
+        "titulo":  "Independiente 6 x 1 Racing | ISSD Fútbol Argentino 96 | skimboll2001",
+        "arquivo":  "ISSD-Futbol Argentino 96-261204-170242 INDEPENDIENTE 6x1 RACING_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-06T18:30:00-03:00)",
+        "publishAt":  "2026-12-06T18:30:00-03:00",
+        "enviadoEm":  "2026-12-04T20:30:32-03:00"
+    },
+    {
+        "videoId":  "PvZl5H_B01g",
+        "url":  "https://youtube.com/shorts/PvZl5H_B01g",
+        "titulo":  "PÊNALTI NA NEVE! Ortega x Taffarel em Brasil 97 x América B | ISSD Futebol Brasileiro 98 #Shorts",
+        "arquivo":  "SHORT_21_Brasil97_AmericaB_Ortega_Penalti_FB98.mp4",
+        "status":  "scheduled (2026-12-08T13:00:00-03:00)",
+        "publishAt":  "2026-12-08T13:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:30:39-03:00"
+    },
+    {
+        "videoId":  "6cF_xMdgVBk",
+        "url":  "https://youtube.com/shorts/6cF_xMdgVBk",
+        "titulo":  "RONALDO FENÔMENO EMPATA! Brasil 97 1 x 1 América B | ISSD Futebol Brasileiro 98 #Shorts",
+        "arquivo":  "SHORT_22_Brasil97_AmericaB_Ronaldo_Empate_FB98.mp4",
+        "status":  "scheduled (2026-12-08T20:30:00-03:00)",
+        "publishAt":  "2026-12-08T20:30:00-03:00",
+        "enviadoEm":  "2026-12-04T20:30:46-03:00"
+    },
+    {
+        "videoId":  "dBs7U5o6G0E",
+        "url":  "https://youtube.com/shorts/dBs7U5o6G0E",
+        "titulo":  "VIRADA DO FENÔMENO! Ronaldo faz 2 x 1 no América B | ISSD Futebol Brasileiro 98 #Shorts",
+        "arquivo":  "SHORT_23_Brasil97_AmericaB_Ronaldo_Virada_FB98.mp4",
+        "status":  "scheduled (2026-12-09T13:00:00-03:00)",
+        "publishAt":  "2026-12-09T13:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:30:53-03:00"
+    },
+    {
+        "videoId":  "MNb-dW6DN60",
+        "url":  "https://youtube.com/shorts/MNb-dW6DN60",
+        "titulo":  "POKER NO CLÁSSICO! Usuriaga marca 4 gols em Independiente 6 x 1 Racing | ISSD Argentino 96 #Shorts",
+        "arquivo":  "SHORT_24_Independiente_Racing_Usuriaga_Poker_4Gols.mp4",
+        "status":  "scheduled (2026-12-09T20:30:00-03:00)",
+        "publishAt":  "2026-12-09T20:30:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:01-03:00"
+    },
+    {
+        "videoId":  "h6TDkTK1gDg",
+        "url":  "https://youtube.com/shorts/h6TDkTK1gDg",
+        "titulo":  "VIRADA COM 2 EXPULSOS! Romário decide Rosario Central 2 x 3 Flamengo | ISSD Argentino 96 #Shorts",
+        "arquivo":  "SHORT_25_Rosario_Flamengo_Romario_Virada_2Expulsos.mp4",
+        "status":  "scheduled (2026-12-10T13:00:00-03:00)",
+        "publishAt":  "2026-12-10T13:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:09-03:00"
+    },
+    {
+        "videoId":  "JT97knwFRVc",
+        "url":  "https://youtube.com/shorts/JT97knwFRVc",
+        "titulo":  "EMPATE NO FINALZINHO DO 1º TEMPO! Nilmar iguala Sport x Internacional | ISSD 2008 #Shorts",
+        "arquivo":  "SHORT_26_Sport_Internacional_Nilmar_Finalzinho1T.mp4",
+        "status":  "scheduled (2026-12-10T20:30:00-03:00)",
+        "publishAt":  "2026-12-10T20:30:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:16-03:00"
+    },
+    {
+        "videoId":  "uade6IKrLZs",
+        "url":  "https://youtube.com/shorts/uade6IKrLZs",
+        "titulo":  "ROMÁRIO ABRE O MARCADOR! Flamengo sai na frente do Rosario Central | ISSD Argentino 96 #Shorts",
+        "arquivo":  "SHORT_27_Rosario_Flamengo_Romario_AbrePlacar.mp4",
+        "status":  "scheduled (2026-12-11T15:00:00-03:00)",
+        "publishAt":  "2026-12-11T15:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:25-03:00"
+    },
+    {
+        "videoId":  "U-vH3a715X4",
+        "url":  "https://youtube.com/shorts/U-vH3a715X4",
+        "titulo":  "HAT-TRICK EM AVELLANEDA! Usuriaga faz o terceiro em Independiente x Racing | ISSD 96 #Shorts",
+        "arquivo":  "SHORT_28_Independiente_Racing_Usuriaga_HatTrick.mp4",
+        "status":  "scheduled (2026-12-11T21:00:00-03:00)",
+        "publishAt":  "2026-12-11T21:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:32-03:00"
+    },
+    {
+        "videoId":  "wqKaw9jStx0",
+        "url":  "https://youtube.com/shorts/wqKaw9jStx0",
+        "titulo":  "VIRADA COLORADA! Gil coloca o Inter na frente contra o Sport | ISSD Futebol Brasileiro 2008 #Shorts",
+        "arquivo":  "SHORT_29_Sport_Internacional_Gil_Virada2x1.mp4",
+        "status":  "scheduled (2026-12-12T14:00:00-03:00)",
+        "publishAt":  "2026-12-12T14:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:40-03:00"
+    },
+    {
+        "videoId":  "eIc75JdN0fY",
+        "url":  "https://youtube.com/shorts/eIc75JdN0fY",
+        "titulo":  "ALEX FECHA A CONTA! Internacional 3 x 1 Sport no Brasileirão 2008 | ISSD #Shorts",
+        "arquivo":  "SHORT_30_Sport_Internacional_Alex_FechaConta3x1.mp4",
+        "status":  "scheduled (2026-12-12T20:00:00-03:00)",
+        "publishAt":  "2026-12-12T20:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:48-03:00"
+    },
+    {
+        "videoId":  "FWgLT_0yGcI",
+        "url":  "https://youtube.com/shorts/FWgLT_0yGcI",
+        "titulo":  "COM 13 SEGUNDOS DO 2º TEMPO! Rodrigo empata para o Flamengo contra o Rosario | ISSD 96 #Shorts",
+        "arquivo":  "SHORT_31_Rosario_Flamengo_Rodrigo_ReacaoRelampago.mp4",
+        "status":  "scheduled (2026-12-13T15:00:00-03:00)",
+        "publishAt":  "2026-12-13T15:00:00-03:00",
+        "enviadoEm":  "2026-12-04T20:31:55-03:00"
+    },
+    {
+        "videoId":  "Ph3HXhEKrlM",
+        "url":  "https://youtube.com/shorts/Ph3HXhEKrlM",
+        "titulo":  "GOLEADA DE 6 A 1! Guerrero amplia o baile do Independiente no Racing | ISSD 96 #Shorts",
+        "arquivo":  "SHORT_32_Independiente_Racing_Guerrero_6x0.mp4",
+        "status":  "scheduled (2026-12-13T20:30:00-03:00)",
+        "publishAt":  "2026-12-13T20:30:00-03:00",
+        "enviadoEm":  "2026-12-04T20:32:03-03:00"
     }
 ]

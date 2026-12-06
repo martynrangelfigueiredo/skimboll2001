@@ -36,9 +36,18 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
 1. **Detecção Automática nos Últimos Segundos:** Quando o usuário colocar vídeos em `videos/` e pedir para postar ou agendar, **não pergunte qual foi a partida nem o placar**. Execute `-Acao ExtrairFrames` no `scripts/youtube.ps1` e leia as imagens geradas em `.secrets/frames/` para identificar os dois times, a ROMHACK e o placar final.
 2. **Thumbnail 100% Original In-Game (Escala para Centenas de Vídeos):** Para evitar thumbnails repetitivas, **NÃO use molduras/templates fixos ou textos sobrepostos**. Use sempre o selecionador inteligente [smart_thumb.py](file:///c:/Users/marty/skimboll2001/scripts/smart_thumb.py) (integrado por padrão ao `scripts/youtube.ps1`), que analisa automaticamente dezenas de quadros do vídeo e extrai em `1280×720` Pixel-Perfect o melhor frame real da partida mostrando **jogadores em ação e o placar real no topo** (priorizando a segunda metade do jogo com gols no placar). Assim cada vídeo fica 100% original e único.
 3. **Falar Sempre Sobre as Equipes em Campo:** Em toda publicação (tanto na descrição do vídeo no YouTube via `scripts/youtube.ps1` quanto na resposta ao usuário), apresente sempre um resumo sobre as duas equipes que jogam (história, cidade/região, estádio, cores tradicionais, apelidos e destaques na partida).
-4. **Agenda Fixa de Publicação (06:00 e 17:30) e Máximo de 3 Shorts por Dia:**
-   - Partidas completas são publicadas sempre às **06:00** e às **17:30** (`-03:00`). Use a flag `-AgendarProximoSlot` (ou `-DataPublicacao "YYYY-MM-DDTHH:mm:ss-03:00"`) no `scripts/youtube.ps1` para agendar diretamente na API do YouTube (`publishAt`) e registrar em `agenda-publicacoes.json`.
-   - **YouTube Shorts:** Publique/agende **no máximo 3 Shorts por dia** (ex.: `09:00`, `14:00` e `19:30` `-03:00`).
+4. **Agenda Otimizada nos Melhores Horários do YouTube (2 por Dia, Sem Madrugada/Manhã Cedo):**
+   - Tanto **partidas completas** quanto **YouTube Shorts** são publicados **2 vezes por dia** nos horários de maior movimento do YouTube Brasil (`-03:00`), variando conforme o dia da semana (nunca de madrugada ou manhã cedo, especialmente aos domingos):
+     - **Partidas Completas (`scripts/youtube.ps1 -AgendarProximoSlot`):**
+       - **Segunda a Quinta:** `12:00` e `19:00`
+       - **Sexta-feira:** `14:00` e `19:30`
+       - **Sábado:** `11:00` e `18:00`
+       - **Domingo:** `11:30` e `18:30`
+     - **YouTube Shorts (`scripts/shorts.ps1`, intercalados com os vídeos longos — 2 por dia):**
+       - **Segunda a Quinta:** `13:00` e `20:30`
+       - **Sexta-feira:** `15:00` e `21:00`
+       - **Sábado:** `14:00` e `20:00`
+       - **Domingo:** `15:00` e `20:30`
 5. **Links de Download das ROMs e Comentário Automático (SOMENTE o Link):**
    - Sempre que postar vídeo ou Short de uma ROM com link cadastrado abaixo, adicione um **comentário rápido logo após o post contendo APENAS o link para download (sem mais texto)**:
      - **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`

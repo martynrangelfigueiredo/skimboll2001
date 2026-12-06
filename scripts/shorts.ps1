@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Gerador e Publicador em Lote de YouTube Shorts (9:16 1080x1920 60fps Pixel-Perfect) - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -68,6 +68,16 @@ function Invoke-PostShortRomComment {
             $List += [PSCustomObject]@{ videoId = $VideoId; downloadUrl = $DownloadUrl; publishAt = $PublishAt; titulo = $Titulo; status = "pending" }
             [System.IO.File]::WriteAllText($PendingCommentsPath, ($List | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
         }
+    }
+}
+
+function Get-PeakShortSlotsForDay([DateTime]$Day) {
+    # 2 melhores horarios de pico para YouTube Shorts no Brasil (-03:00), intercalados com os videos longos
+    switch ($Day.DayOfWeek) {
+        "Friday"   { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 15, 0, 0)), (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 21, 0, 0))) }
+        "Saturday" { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 14, 0, 0)), (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 20, 0, 0))) }
+        "Sunday"   { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 15, 0, 0)), (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 20, 30, 0))) }
+        default    { return @((New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 13, 0, 0)), (New-Object DateTime($Day.Year, $Day.Month, $Day.Day, 20, 30, 0))) }
     }
 }
 
@@ -242,7 +252,7 @@ function Build-ShortDescription($Item) {
         $Line,
         "$Star CANAL SKIMBOLL2001 $Star",
         $Line,
-        "Partidas completas (06:00 e 17:30) e Shorts diarios de International Superstar Soccer Deluxe (ISSD, ISSD Extended, World Cup 2026, Futebol Brasileiro 2010, Futbol Argentino 96, Charmoso Gaucho, Deutscher Fussball, Champions League, Ronaldinho Soccer), eFootball, EAFC e FIFA.",
+        "Partidas completas e Shorts todos os dias nos melhores horarios (2 por dia) de International Superstar Soccer Deluxe (ISSD, ISSD Extended, World Cup 2026, Futebol Brasileiro 2008/2010, Futbol Argentino 96, Charmoso Gaucho, Deutscher Fussball, Champions League, Ronaldinho Soccer), eFootball, EAFC e FIFA.",
         "",
         "#Shorts #YouTubeShorts #ISSD #ISSDeluxe #InternationalSuperstarSoccerDeluxe #FutebolRetro #16Bit #skimboll2001"
     )
