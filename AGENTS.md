@@ -53,7 +53,8 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
      - **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`
      - **ISSD Fútbol Argentino 96:** `https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file`
      - **ISSD World Cup 1998 - França:** `https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file`
-6. **Variedade Criativa de Texto (OBRIGATÓRIO):**
+6. **Variedade Criativa de Texto e SEO Bilíngue para Alemanha (OBRIGATÓRIO):**
    - Varie sempre bastante os títulos, chamadas das thumbnails/Shorts e descrições! **Não repita expressões clichês** (como *"no apagar das luzes"*). Alterne naturalmente entre expressões variadas como *"no finalzinho"*, *"nos acréscimos"*, *"no último suspiro"*, *"na reta final"*, *"estouro do cronômetro"*, *"bomba no ângulo"*, *"golaço de placa"*, *"virada emocionante"*, *"frieza na cara do gol"*, etc.
+   - **Audiência Alemã (`Deutscher Fussball` ou Seleção da Alemanha):** Sempre que o vídeo for de `ISSD Deutscher Fussball` ou envolver a Seleção Alemã / clubes alemães, inclua **blocos/trechos em alemão** na descrição e muitas palavras-chave voltadas ao público da Alemanha (`Deutschland`, `Deutsche Nationalmannschaft`, `Deutscher Fußball`, `Bundesliga`, `DFB`, `Fußball`, `Retro Fußball`, `16-Bit Fußball`, `Klassiker`, `Tore`, `Highlights`, `Länderspiel`, `Fußballspiel`, `ISSD Deutsch`, etc. — mantendo sempre ZERO menções a marcas proibidas).
 7. **Vídeos Fora do Git:** Todos os vídeos (`.mkv`, `.mp4`) devem ficar em `videos/` e permanecer no `.gitignore`.
 8. **Commit & Push Sempre:** Após qualquer alteração em scripts, documentação, `agenda-publicacoes.json`, `shorts-fila.json` ou templates, faça sempre `git add`, `git commit` e `git push`.

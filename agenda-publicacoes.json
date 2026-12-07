@@ -466,5 +466,68 @@
         "status":  "scheduled (2026-12-13T20:30:00-03:00)",
         "publishAt":  "2026-12-13T20:30:00-03:00",
         "enviadoEm":  "2026-12-04T20:32:03-03:00"
+    },
+    {
+        "videoId":  "OfLJIcXpnhs",
+        "url":  "https://youtu.be/OfLJIcXpnhs",
+        "titulo":  "Israel 0 x 3 Alemanha (Jogo Interrompido por Bug!) | ISSD Extended Preview | Deutschland",
+        "arquivo":  "ISSD_DELUXE_MASTER_0077-261207-101636_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-07T19:00:00-03:00)",
+        "publishAt":  "2026-12-07T19:00:00-03:00",
+        "enviadoEm":  "2026-12-07T17:55:13-03:00"
+    },
+    {
+        "videoId":  "wNfuahpLkhs",
+        "url":  "https://youtube.com/shorts/wNfuahpLkhs",
+        "titulo":  "TIMES NOVOS NO ISSD EXTENDED! DDR, URSS, Croácia, Islândia, Israel e mais! #Shorts",
+        "arquivo":  "SHORT_33_ISSD_Extended_TimesNovos_DDR_URSS_Croacia_Israel.mp4",
+        "status":  "scheduled (2026-12-14T13:00:00-03:00)",
+        "publishAt":  "2026-12-14T13:00:00-03:00",
+        "enviadoEm":  "2026-12-07T17:55:21-03:00"
+    },
+    {
+        "videoId":  "0UNd5eK-Gvo",
+        "url":  "https://youtube.com/shorts/0UNd5eK-Gvo",
+        "titulo":  "ESTÁDIOS NOVOS NO ISSD EXTENDED! Nigéria, Indonésia, Islândia, Guarani e Qatar! #Shorts",
+        "arquivo":  "SHORT_34_ISSD_Extended_EstadiosNovos_Qatar_Islandia.mp4",
+        "status":  "scheduled (2026-12-14T20:30:00-03:00)",
+        "publishAt":  "2026-12-14T20:30:00-03:00",
+        "enviadoEm":  "2026-12-07T17:55:27-03:00"
+    },
+    {
+        "videoId":  "uR86GJc4kRM",
+        "url":  "https://youtube.com/shorts/uR86GJc4kRM",
+        "titulo":  "AGORA COM 10 CARACTERES NOS NOMES! Novidade no ISSD Extended (Deutschland) #Shorts",
+        "arquivo":  "SHORT_35_ISSD_Extended_Nomes10Caracteres_Deutschland.mp4",
+        "status":  "scheduled (2026-12-15T13:00:00-03:00)",
+        "publishAt":  "2026-12-15T13:00:00-03:00",
+        "enviadoEm":  "2026-12-07T17:55:33-03:00"
+    },
+    {
+        "videoId":  "Re3QFWRZvaA",
+        "url":  "https://youtube.com/shorts/Re3QFWRZvaA",
+        "titulo":  "PLACAS NOVAS NO CAMPO! Israel x Alemanha (Interrompido por Bug) | ISSD Extended #Shorts",
+        "arquivo":  "SHORT_36_ISSD_Extended_PlacasPublicidade_Israel_Alemanha.mp4",
+        "status":  "scheduled (2026-12-15T20:30:00-03:00)",
+        "publishAt":  "2026-12-15T20:30:00-03:00",
+        "enviadoEm":  "2026-12-07T17:55:41-03:00"
+    },
+    {
+        "videoId":  "dS3LTR71i18",
+        "url":  "https://youtu.be/dS3LTR71i18",
+        "titulo":  "FC Bayern München 8 x 0 Tasmania Berlin | ISSD Deutscher Fussball 2026-27 | Retro Fußball",
+        "arquivo":  "ISSD - Deutscher Fussball 2026-27 Deluxe-261207-144249 bayrn 8x0 tasmania_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-08T12:00:00-03:00)",
+        "publishAt":  "2026-12-08T12:00:00-03:00",
+        "enviadoEm":  "2026-12-07T18:39:43-03:00"
+    },
+    {
+        "videoId":  "zfDPFi4z7Bo",
+        "url":  "https://youtu.be/zfDPFi4z7Bo",
+        "titulo":  "Eintracht Frankfurt 2 x 0 VfL Wolfsburg (Com 3 Expulsos!) | ISSD Deutscher Fussball 2026-27",
+        "arquivo":  "ISSD - Deutscher Fussball 2026-27 Deluxe-261207-150648 eintacht 2x0 wolfsburg_1440p60_HD.mp4",
+        "status":  "scheduled (2026-12-08T19:00:00-03:00)",
+        "publishAt":  "2026-12-08T19:00:00-03:00",
+        "enviadoEm":  "2026-12-07T18:46:21-03:00"
     }
 ]

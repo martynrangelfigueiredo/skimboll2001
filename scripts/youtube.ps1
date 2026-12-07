@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Publicador e Agendador Oficial Multi-Jogos & ROMHACKs - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -269,9 +269,9 @@ function Get-GameProfile {
         $SubThumb      = "DEUTSCHER FUSSBALL ROMHACK$SufixoAno • ISSD"
         $BoxArtBg      = "bg-boxart-deutscher-fussball.png"
         $BoxTitleLines = @()
-        $ExtraSeo     += ", ISSD Deutscher Fussball, Campeonato Alemao ISSD, Bundesliga ISSD, Deutscher Fussball ROMHACK, Eintracht Frankfurt, VfL 1899 Osnabruck, DFB Pokal, 2. Bundesliga"
-        $ExtraHash    += " #DeutscherFussball #Bundesliga #CampeonatoAlemao #ROMHACK"
-        $ExtraTags    += @("ISSD Deutscher Fussball", "Bundesliga ISSD", "Campeonato Alemao ISSD")
+        $ExtraSeo     += ", ISSD Deutscher Fussball, Deutscher Fußball, Bundesliga Retro, Bundesliga 16-Bit, Fußball Klassiker, Retro Fußball Deutschland, DFB Pokal, 2. Bundesliga, FC Bayern München, Eintracht Frankfurt, VfL Wolfsburg, Tasmania Berlin, Fußballspiel, Tore, Highlights Deutsch, International Superstar Soccer Deluxe Deutsch"
+        $ExtraHash    += " #DeutscherFussball #Bundesliga #Fussball #RetroFussball #Deutschland #ISSDDeutsch #ROMHACK"
+        $ExtraTags    += @("ISSD Deutscher Fussball", "Deutscher Fussball", "Bundesliga Retro", "Fussball Deutschland", "Retro Fussball", "16-Bit Fussball", "ISSD Deutsch")
     }
     elseif ($Combined -match "(?i)champions\s*league|\bcl\s*2[0-9]\b") {
         $NomeCurto     = "ISSD CHAMPIONS LEAGUE$SufixoAno"
@@ -396,7 +396,11 @@ $IssdTeamKeywords = @{
     "Brasil97"        = "Brasil 97, Brazil 1997, Selecao Brasileira 97, Ronaldo, Ronaldo Fenomeno, Cafu, Roberto Carlos, Dunga, Giovanni, Juninho, Savio, Ze Elias, Marcio Santos, Antonio Carlos, Cleber Machado, Futebol Brasileiro 98"
     "AmericaB"        = "America B, Selecao das Americas B, Americas All-Star, All Stars Americas, Ariel Ortega, Faustino Asprilla, Alexi Lalas, Futebol Brasileiro 98, Cleber Machado, ISSD"
     "Franca98"        = "France 1998, Franca 98, Zidane, Deschamps, Henry, Trezeguet, Barthez, Blanc, Thuram, Petit, Vieira"
-    "Alemanha"        = "Germany, Kolle, Sieke, Kuhnert, Klahold, Bergmann, Strauss, Becker, Muller, Stein"
+    "Alemanha"        = "Germany, Deutschland, Deutsche Nationalmannschaft, DFB, Fußball, Retro Fußball, Länderspiel, Weltmeister, Kolle, Sieke, Kuhnert, Klahold, Guenther, Kleimann, Stranz, Bock, Lachmann, Schmiedl, Gibhardt, Frohlich, ISSD Deutsch"
+    "Germany"            = "Germany, Deutschland, Deutsche Nationalmannschaft, DFB, Fußball, Retro Fußball, Länderspiel, Weltmeister, Sieke, Kolle, Frohlich, Kuhnert, Klahold, Guenther, Kleimann, Stranz, Bock, German National Team, ISSD Deutsch"
+    "TasmaniaBerlin"     = "Tasmania Berlin, SV Tasmania Berlin, SC Tasmania 1900 Berlin, Berlin Neukolln, Bundesliga Kultklub, Bundesliga 1965/66, Deutscher Fussball, Retro Fussball Deutschland"
+    "VfLWolfsburg"       = "VfL Wolfsburg, Wolfsburg, Die Wolfe, Volkswagen Arena, Niedersachsen, Bundesliga, Deutscher Fussball, Retro Fussball Deutschland, Eintracht Frankfurt vs Wolfsburg"
+    "FCBayernMunchen"    = "FC Bayern Munchen, Bayern Munchen, Bayern Munich, Rekordmeister, Allianz Arena, Mia San Mia, Serge Gnabry, Karl, Bundesliga, Deutscher Fussball, Retro Fussball"
     "RepublicaTcheca" = "Czech Republic, Czech, Blazek, Nedved, Poborsky, Berger, Koller, Smicer"
     "Japao"           = "Japan, Fujimoto, Paz, Hasebe, Takeda, Moriyama, Sato, Kojima, Blue Samurai"
     "Italia"          = "Italy, Galfano, Carboni, Premoli, Pagani, Rossi, Conti, Azzurra"
@@ -409,9 +413,8 @@ $IssdTeamKeywords = @{
     "InterSM"            = "Inter de Santa Maria, Inter-SM, Internacional de Santa Maria, Alvirrubro, Baixada Melancólica, Santa Maria RS, Classico Rio-Nal, Rional"
     "Gandense"           = "Riograndense-SM, Riograndense de Santa Maria, Gandense, Periquito da Estacao, Eucaliptos, Santa Maria RS, Classico Rio-Nal, Rional, Ceninha, G Gross"
     "RiograndenseSM"     = "Riograndense-SM, Riograndense de Santa Maria, Gandense, Periquito da Estacao, Eucaliptos, Santa Maria RS, Classico Rio-Nal, Rional"
-    "EintrachtFrankfurt" = "Eintracht Frankfurt, SGE, Die Adler, Waldstadion, Deutsche Bank Park, Frankfurt am Main, Hessen, Burkardt, Can Uzun, Ebnoutalib, Bundesliga"
+    "EintrachtFrankfurt" = "Eintracht Frankfurt, SGE, Die Adler, Waldstadion, Deutsche Bank Park, Frankfurt am Main, Hessen, Burkardt, Can Uzun, Ebnoutalib, Aseko, Bundesliga, Deutscher Fussball, Retro Fussball"
     "VFL1899Osnabruck"   = "VfL 1899 Osnabruck, VfL Osnabruck, Die Lila-Weissen, Bremer Brucke, Niedersachsen, Sauter, Jacobsen, Beck, Deutscher Fussball"
-    "Germany"            = "Germany, Deutschland, Die Mannschaft, DFB, Sieke, Kolle, Frohlich, Kuhnert, Klahold, Bergmann, Strauss, Becker, Muller, Stein, German National Team"
     "Antarctica"         = "Antarctica, Antarct, Antarctic National Team, South Pole Football, McMurdo, Rothera, Esperanza Base, Hawker, Solberg, Sarmien, Calder, ISSD Extended"
     "Antartida"          = "Antarctica, Antarct, Antarctic National Team, South Pole Football, Hawker, Solberg, Sarmien, Calder, ISSD Extended"
     "Panama"             = "Panama, Selecao do Panama, Seleccion de Panama, Los Canaleros, La Marea Roja, FEPAFUT, Concacaf, Estadio Rommel Fernandez, Tejada, Gaitan, Serrano, ISSD Extended"
@@ -458,7 +461,10 @@ $IssdTeamProfiles = @{
     "InterSM"            = "INTER-SM (Esporte Clube Internacional de Santa Maria): Fundado em 1928 no coracao do Rio Grande do Sul, o Alvirrubro da Baixada Melancolica (Estadio Presidente Vargas) e um dos clubes mais tradicionais do interior gaucho, protagonista do historico Classico Rio-Nal."
     "Gandense"           = "GANDENSE / RIOGRANDENSE-SM (Riograndense Futebol Clube): Fundado em 1912 em Santa Maria-RS, o tradicional 'Periquito da Estacao' manda seus jogos no Estadio dos Eucaliptos, vestindo verde, vermelho e amarelo, e faz com o Inter-SM o centenario Classico Rio-Nal."
     "GandenseRiograndenseSM" = "GANDENSE / RIOGRANDENSE-SM (Riograndense Futebol Clube): Fundado em 1912 em Santa Maria-RS, o tradicional 'Periquito da Estacao' manda seus jogos no Estadio dos Eucaliptos, vestindo verde, vermelho e amarelo, e faz com o Inter-SM o centenario Classico Rio-Nal."
-    "BayernDeMunique"    = "BAYERN DE MUNIQUE (FC Bayern Munchen): Fundado em 1900 na Baviera, e o maior campeao da historia da Bundesliga e hexacampeao europeu, mandando seus jogos na Allianz Arena."
+    "BayernDeMunique"    = "FC BAYERN MUNCHEN / BAYERN DE MUNIQUE (Der Rekordmeister - Munchen, Bayern): Fundado em 1900 em Munique e sediado na Allianz Arena ('Mia san mia'), e o maior campeao da historia da Bundesliga e hexacampeao europeu. | Der deutsche Rekordmeister aus Munchen dominiert in ISSD Deutscher Fussball 2026-27 mit 48 Torschussen gegen Tasmania Berlin (u.a. Tore durch Serge Gnabry und Karl)!"
+    "FCBayernMunchen"    = "FC BAYERN MUNCHEN / BAYERN DE MUNIQUE (Der Rekordmeister - Munchen, Bayern): Fundado em 1900 em Munique e sediado na Allianz Arena ('Mia san mia'), e o maior campeao da historia da Bundesliga e hexacampeao europeu. | Der deutsche Rekordmeister aus Munchen dominiert in ISSD Deutscher Fussball 2026-27 mit 48 Torschussen gegen Tasmania Berlin (u.a. Tore durch Serge Gnabry und Karl)!"
+    "TasmaniaBerlin"     = "TASMANIA BERLIN (SV Tasmania Berlin / SC Tasmania 1900 Berlin - Neukolln, Berlin): Fundado em 1900 no bairro de Neukolln, em Berlim, o Tasmania e um dos clubes cult mais folcloricos da historia do futebol alemao, eternizado por sua historica participacao na Bundesliga de 1965/66. | Kultklub aus Berlin-Neukolln in blau-weiss, weltberuhmt aus der Bundesliga-Saison 1965/66, hier im Duell gegen den FC Bayern in ISSD Deutscher Fussball 2026-27."
+    "VfLWolfsburg"       = "VFL WOLFSBURG (Die Wolfe - Wolfsburg, Niedersachsen): Fundado em 12 de setembro de 1945 na Baixa Saxonia e mandando seus jogos na Volkswagen Arena vestindo verde e branco, o Wolfsburg e campeao da Bundesliga (2008/09) e da DFB-Pokal (2015). | Die Wolfe aus der Autostadt Wolfsburg (Deutscher Meister 2009, DFB-Pokalsieger 2015) treten im Bundesliga-Duell gegen Eintracht Frankfurt an."
     "BorussiaDortmund"   = "BORUSSIA DORTMUND (BVB 09): Fundado em 1909 na regiao do Ruhr, famoso pela Muralha Amarela do Signal Iduna Park (Westfalenstadion), multicampeao alemao e campeao europeu em 1997."
 }
 
