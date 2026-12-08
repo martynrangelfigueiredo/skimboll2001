@@ -26,6 +26,7 @@ $VaultPath  = Join-Path $RepoRoot ".secrets\youtube-vault.dpapi.xml"
 
 $RomDownloadLinks = @{
     "FutebolBrasileiro2008" = "https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file"
+    "FutebolBrasileiro2015" = "https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file"
     "FutbolArgentino96"     = "https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file"
     "WorldCup1998"          = "https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file"
 }
@@ -33,6 +34,7 @@ $RomDownloadLinks = @{
 function Get-RomDownloadLink([string]$Text) {
     if (-not $Text) { return $null }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2008") { return $RomDownloadLinks["FutebolBrasileiro2008"] }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2015") { return $RomDownloadLinks["FutebolBrasileiro2015"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*argentino.*96|campeonato\s*argentino.*96") { return $RomDownloadLinks["FutbolArgentino96"] }
     if ($Text -match "(?i)world[\s_]*cup.*(1998|98)|copa[\s_]*do[\s_]*mundo.*(1998|98)|francia\s*98") { return $RomDownloadLinks["WorldCup1998"] }
     return $null

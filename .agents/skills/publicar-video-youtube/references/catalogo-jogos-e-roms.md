@@ -31,6 +31,7 @@ Use esta tabela para preencher os parâmetros `-Jogo`, `-Ano` e `-VersaoRom` no 
 ## 1.1 Links Oficiais de Download das ROMs (Comentário Automático — Somente o Link)
 Quando publicar vídeo ou Short destas ROMs, adicionar comentário imediato contendo **apenas o link**:
 - **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`
+- **ISSD Futebol Brasileiro 2015:** `https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file`
 - **ISSD Fútbol Argentino 96:** `https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file`
 - **ISSD World Cup 1998 - França:** `https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file`
 | **ISSD Ronaldinho Soccer - ANO** | `"ISSD Ronaldinho Soccer"` | `"97"` / `"98"` | Clássico ROMHACK *Ronaldinho Soccer* |
