@@ -21,7 +21,7 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
   - `ISSD Mundial de Clubes - ANO` (Mundial de Clubes ROMHACK)
   - `ISSD World Cup - ANO` (Copa do Mundo ROMHACK / Equipe Falcon ou World Cup 1998 - França)
   - `ISSD Campeonato Brasileiro 95`, `96`, `97`, `98`, `99`
-  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2008`, `2010`
+  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2008`, `2010`, `2015`
   - `ISSD Fútbol Argentino 96`
   - `ISSD Ronaldinho Soccer - ANO`
   - `ISSD Extended Brasil Popular - ANO` (Campeonato Brasileiro com muitos times ROMHACK)

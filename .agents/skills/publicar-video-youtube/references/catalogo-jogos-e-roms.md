@@ -26,6 +26,7 @@ Use esta tabela para preencher os parâmetros `-Jogo`, `-Ano` e `-VersaoRom` no 
 | **ISSD Futebol Brasileiro 99** | `"ISSD Futebol Brasileiro"` | `"99"` | Variação clássica Futebol Brasileiro 1999 |
 | **ISSD Futebol Brasileiro 2008** | `"ISSD Futebol Brasileiro"` | `"2008"` | ROMHACK Futebol Brasileiro 2008 (Narração Cléber Machado) |
 | **ISSD Futebol Brasileiro 2010** | `"ISSD Futebol Brasileiro"` | `"2010"` | ROMHACK Futebol Brasileiro 2010 |
+| **ISSD Futebol Brasileiro 2015** | `"ISSD Futebol Brasileiro"` | `"2015"` | ROMHACK Futebol Brasileiro 2015 (Flamengo, Internacional, Brasileirão 2015) |
 
 ## 1.1 Links Oficiais de Download das ROMs (Comentário Automático — Somente o Link)
 Quando publicar vídeo ou Short destas ROMs, adicionar comentário imediato contendo **apenas o link**:
