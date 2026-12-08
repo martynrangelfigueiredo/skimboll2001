@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Gerador e Publicador em Lote de YouTube Shorts (9:16 1080x1920 60fps Pixel-Perfect) - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -25,16 +25,22 @@ $OverlayDir = Join-Path $RepoRoot ".secrets\shorts-overlays"
 $VaultPath  = Join-Path $RepoRoot ".secrets\youtube-vault.dpapi.xml"
 
 $RomDownloadLinks = @{
+    "FutebolBrasileiro2007" = "https://www.mediafire.com/file/9m5owdmf27ab75m/ISSD-Futbol+Brasileiro+2007.smc/file"
     "FutebolBrasileiro2008" = "https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file"
+    "FutebolBrasileiro2011" = "https://www.mediafire.com/file/7cqy178r9zq3lxj/ISSD-Futbol+Brasileiro+2011.smc/file"
     "FutebolBrasileiro2015" = "https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file"
+    "Brasileirao2023"       = "https://www.mediafire.com/file/l9ai0m568uufzwa/International+Superstar+Soccer+Deluxe++Brasileirão+2023.smc/file"
     "FutbolArgentino96"     = "https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file"
     "WorldCup1998"          = "https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file"
 }
 
 function Get-RomDownloadLink([string]$Text) {
     if (-not $Text) { return $null }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2007") { return $RomDownloadLinks["FutebolBrasileiro2007"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2008") { return $RomDownloadLinks["FutebolBrasileiro2008"] }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2011") { return $RomDownloadLinks["FutebolBrasileiro2011"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2015") { return $RomDownloadLinks["FutebolBrasileiro2015"] }
+    if ($Text -match "(?i)brasileir[aã]o.*2023") { return $RomDownloadLinks["Brasileirao2023"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*argentino.*96|campeonato\s*argentino.*96") { return $RomDownloadLinks["FutbolArgentino96"] }
     if ($Text -match "(?i)world[\s_]*cup.*(1998|98)|copa[\s_]*do[\s_]*mundo.*(1998|98)|francia\s*98") { return $RomDownloadLinks["WorldCup1998"] }
     return $null
@@ -160,56 +166,96 @@ function New-ShortOverlayPng {
     $ColDark   = [System.Drawing.Color]::FromArgb(255, 10, 12, 16)
     $ColDark2  = [System.Drawing.Color]::FromArgb(255, 22, 24, 30)
     $ColWhite  = [System.Drawing.Color]::FromArgb(255, 250, 250, 252)
+    $ColBlack  = [System.Drawing.Color]::FromArgb(255, 12, 12, 14)
+    $ColHype1  = [System.Drawing.Color]::FromArgb(255, 36, 6, 8)
+    $ColHype2  = [System.Drawing.Color]::FromArgb(255, 14, 14, 18)
 
     $BrushRed    = New-Object System.Drawing.SolidBrush($ColRed)
     $BrushYellow = New-Object System.Drawing.SolidBrush($ColYellow)
     $BrushWhite  = New-Object System.Drawing.SolidBrush($ColWhite)
+    $BrushBlack  = New-Object System.Drawing.SolidBrush($ColBlack)
     $PenYellow4  = New-Object System.Drawing.Pen($ColYellow, 5)
     $PenYellow2  = New-Object System.Drawing.Pen($ColYellow, 3)
+    $PenRed3     = New-Object System.Drawing.Pen($ColRed, 4)
 
     $FmtCenter = New-Object System.Drawing.StringFormat
     $FmtCenter.Alignment     = [System.Drawing.StringAlignment]::Center
     $FmtCenter.LineAlignment = [System.Drawing.StringAlignment]::Center
+
+    $IsHype = ($Item.PSObject.Properties.Name -contains "style" -and $Item.style -eq "hype")
+    $TopAlertText = if ($Item.PSObject.Properties.Name -contains "topAlert" -and $Item.topAlert) { $Item.topAlert } else { "20 ▽S 01  •  SKIMBOLL2001 OFFICIAL" }
+    $CtaText = if ($Item.PSObject.Properties.Name -contains "ctaText" -and $Item.ctaText) { $Item.ctaText } else { "★ PARTIDA COMPLETA NO CANAL! ★" }
 
     # Area do gameplay fica em y = 488..1433 (altura 945px, largura 1080px).
     # TOPO (0..488)
     $TopGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
         (New-Object System.Drawing.Point(0, 0)),
         (New-Object System.Drawing.Point(0, 488)),
-        $ColDark, $ColDark2
+        $(if ($IsHype) { $ColHype1 } else { $ColDark }),
+        $(if ($IsHype) { $ColHype2 } else { $ColDark2 })
     )
     $Gfx.FillRectangle($TopGrad, 0, 0, 1080, 488)
     $TopGrad.Dispose()
 
-    # Faixa superior vermelha Skimboll2001 (segura abaixo do notch do celular)
-    $Gfx.FillRectangle($BrushRed, 140, 118, 800, 62)
-    $Gfx.DrawRectangle($PenYellow2, 140, 118, 800, 62)
-    $FontTopBrand = New-Object System.Drawing.Font("Consolas", 24, [System.Drawing.FontStyle]::Bold)
-    $Gfx.DrawString("20 ▽S 01  •  SKIMBOLL2001 OFFICIAL", $FontTopBrand, $BrushYellow, (New-Object System.Drawing.RectangleF(140, 118, 800, 62)), $FmtCenter)
-    $FontTopBrand.Dispose()
+    if ($IsHype) {
+        # Estilo HYPE / CHAMATIVO para lances que NAO sao gols (defesas, expulsoes, quase-gols, dribles, faltas)
+        # Tarja superior amarela de alerta (segura dentro de 160..920)
+        $Gfx.FillRectangle($BrushYellow, 160, 118, 760, 58)
+        $Gfx.DrawRectangle($PenRed3, 160, 118, 760, 58)
+        $FontTopAlert = Get-FittedFont -Gfx $Gfx -Text $TopAlertText -FontFamily "Arial Black" -MaxSize 24 -MinSize 16 -MaxWidth 720
+        $Gfx.DrawString($TopAlertText, $FontTopAlert, $BrushBlack, (New-Object System.Drawing.RectangleF(160, 118, 760, 58)), $FmtCenter)
+        $FontTopAlert.Dispose()
 
-    # Badge da ROMHACK / Jogo (area segura central para nao cortar no feed mobile!)
-    $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 24 -MinSize 16 -MaxWidth 740
-    $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 200, 760, 52)), $FmtCenter)
-    $FontBadge.Dispose()
+        # Badge da ROMHACK / Categoria com destaque vermelho
+        $Gfx.FillRectangle($BrushRed, 190, 192, 700, 48)
+        $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 22 -MinSize 15 -MaxWidth 660
+        $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(190, 192, 700, 48)), $FmtCenter)
+        $FontBadge.Dispose()
 
-    # Headline chamativa do Gol (margem lateral segura de 160px de cada lado para feed mobile)
-    $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 40 -MinSize 22 -MaxWidth 740
-    $Gfx.DrawString($Item.headline, $FontHead, $BrushYellow, (New-Object System.Drawing.RectangleF(160, 272, 760, 100)), $FmtCenter)
-    $FontHead.Dispose()
+        # Headline principal de impacto (branco com sombra vermelha forte, margem lateral segura)
+        $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 44 -MinSize 24 -MaxWidth 730
+        $Gfx.DrawString($Item.headline, $FontHead, $BrushRed, (New-Object System.Drawing.RectangleF(164, 260, 760, 116)), $FmtCenter)
+        $Gfx.DrawString($Item.headline, $FontHead, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 256, 760, 116)), $FmtCenter)
+        $FontHead.Dispose()
 
-    # Barra de confronto logo acima do video
-    $Gfx.FillRectangle($BrushRed, 170, 394, 740, 66)
-    $Gfx.DrawRectangle($PenYellow2, 170, 394, 740, 66)
-    $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 30 -MinSize 18 -MaxWidth 700
-    $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushWhite, (New-Object System.Drawing.RectangleF(170, 394, 740, 66)), $FmtCenter)
-    $FontMatch.Dispose()
+        # Barra de confronto com borda amarela grossa e texto amarelo
+        $Gfx.FillRectangle($BrushBlack, 170, 392, 740, 68)
+        $Gfx.DrawRectangle($PenYellow4, 170, 392, 740, 68)
+        $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 29 -MinSize 17 -MaxWidth 700
+        $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushYellow, (New-Object System.Drawing.RectangleF(170, 392, 740, 68)), $FmtCenter)
+        $FontMatch.Dispose()
+    } else {
+        # Faixa superior vermelha Skimboll2001 (segura abaixo do notch do celular)
+        $Gfx.FillRectangle($BrushRed, 140, 118, 800, 62)
+        $Gfx.DrawRectangle($PenYellow2, 140, 118, 800, 62)
+        $FontTopBrand = New-Object System.Drawing.Font("Consolas", 24, [System.Drawing.FontStyle]::Bold)
+        $Gfx.DrawString($TopAlertText, $FontTopBrand, $BrushYellow, (New-Object System.Drawing.RectangleF(140, 118, 800, 62)), $FmtCenter)
+        $FontTopBrand.Dispose()
+
+        # Badge da ROMHACK / Jogo (area segura central para nao cortar no feed mobile!)
+        $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 24 -MinSize 16 -MaxWidth 740
+        $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 200, 760, 52)), $FmtCenter)
+        $FontBadge.Dispose()
+
+        # Headline chamativa do Gol (margem lateral segura de 160px de cada lado para feed mobile)
+        $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 40 -MinSize 22 -MaxWidth 740
+        $Gfx.DrawString($Item.headline, $FontHead, $BrushYellow, (New-Object System.Drawing.RectangleF(160, 272, 760, 100)), $FmtCenter)
+        $FontHead.Dispose()
+
+        # Barra de confronto logo acima do video
+        $Gfx.FillRectangle($BrushRed, 170, 394, 740, 66)
+        $Gfx.DrawRectangle($PenYellow2, 170, 394, 740, 66)
+        $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 30 -MinSize 18 -MaxWidth 700
+        $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushWhite, (New-Object System.Drawing.RectangleF(170, 394, 740, 66)), $FmtCenter)
+        $FontMatch.Dispose()
+    }
 
     # RODAPE (1433..1920)
     $BotGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
         (New-Object System.Drawing.Point(0, 1433)),
         (New-Object System.Drawing.Point(0, 1920)),
-        $ColDark2, $ColDark
+        $(if ($IsHype) { $ColHype2 } else { $ColDark2 }),
+        $(if ($IsHype) { $ColHype1 } else { $ColDark })
     )
     $Gfx.FillRectangle($BotGrad, 0, 1433, 1080, 487)
     $BotGrad.Dispose()
@@ -218,15 +264,23 @@ function New-ShortOverlayPng {
     $Gfx.DrawLine($PenYellow4, 0, 486, 1080, 486)
     $Gfx.DrawLine($PenYellow4, 0, 1435, 1080, 1435)
 
-    # Selo inferior (acima da UI de legenda/botoes do YouTube Shorts!)
-    $Gfx.FillRectangle($BrushRed, 90, 1475, 900, 74)
-    $Gfx.DrawRectangle($PenYellow2, 90, 1475, 900, 74)
-    $FontCta = New-Object System.Drawing.Font("Arial Black", 25, [System.Drawing.FontStyle]::Bold)
-    $Gfx.DrawString("★ PARTIDA COMPLETA NO CANAL! ★", $FontCta, $BrushYellow, (New-Object System.Drawing.RectangleF(90, 1475, 900, 74)), $FmtCenter)
-    $FontCta.Dispose()
+    # Selo inferior (margem segura central 160..920 para nao cortar no feed mobile!)
+    if ($IsHype) {
+        $Gfx.FillRectangle($BrushYellow, 160, 1475, 760, 74)
+        $Gfx.DrawRectangle($PenRed3, 160, 1475, 760, 74)
+        $FontCta = Get-FittedFont -Gfx $Gfx -Text $CtaText -FontFamily "Arial Black" -MaxSize 26 -MinSize 17 -MaxWidth 720
+        $Gfx.DrawString($CtaText, $FontCta, $BrushBlack, (New-Object System.Drawing.RectangleF(160, 1475, 760, 74)), $FmtCenter)
+        $FontCta.Dispose()
+    } else {
+        $Gfx.FillRectangle($BrushRed, 160, 1475, 760, 74)
+        $Gfx.DrawRectangle($PenYellow2, 160, 1475, 760, 74)
+        $FontCta = Get-FittedFont -Gfx $Gfx -Text $CtaText -FontFamily "Arial Black" -MaxSize 25 -MinSize 17 -MaxWidth 720
+        $Gfx.DrawString($CtaText, $FontCta, $BrushYellow, (New-Object System.Drawing.RectangleF(160, 1475, 760, 74)), $FmtCenter)
+        $FontCta.Dispose()
+    }
 
-    $FontSub = New-Object System.Drawing.Font("Consolas", 22, [System.Drawing.FontStyle]::Bold)
-    $Gfx.DrawString("16-BIT DELUXE • INSCREVA-SE EM @SKIMBOLL2001", $FontSub, $BrushWhite, (New-Object System.Drawing.RectangleF(40, 1568, 1000, 46)), $FmtCenter)
+    $FontSub = New-Object System.Drawing.Font("Consolas", 20, [System.Drawing.FontStyle]::Bold)
+    $Gfx.DrawString("20 ▽S 01 • INSCREVA-SE EM @SKIMBOLL2001", $FontSub, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 1568, 760, 46)), $FmtCenter)
     $FontSub.Dispose()
 
     $Bmp.Save($OutPng, [System.Drawing.Imaging.ImageFormat]::Png)

@@ -21,7 +21,8 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
   - `ISSD Mundial de Clubes - ANO` (Mundial de Clubes ROMHACK)
   - `ISSD World Cup - ANO` (Copa do Mundo ROMHACK / Equipe Falcon ou World Cup 1998 - França)
   - `ISSD Campeonato Brasileiro 95`, `96`, `97`, `98`, `99`
-  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2008`, `2010`, `2015`
+  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2007`, `2008`, `2010`, `2011`, `2015`
+  - `ISSD Brasileirão 2023`
   - `ISSD Fútbol Argentino 96`
   - `ISSD Ronaldinho Soccer - ANO`
   - `ISSD Extended Brasil Popular - ANO` (Campeonato Brasileiro com muitos times ROMHACK)
@@ -35,7 +36,9 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
 ## 🔄 4. FLUXO DE TRABALHO, THUMBNAIL 16-BIT, HISTÓRIA DAS EQUIPES, AGENDA (06:00 / 17:30) E GIT (OBRIGATÓRIO)
 1. **Detecção Automática nos Últimos Segundos:** Quando o usuário colocar vídeos em `videos/` e pedir para postar ou agendar, **não pergunte qual foi a partida nem o placar**. Execute `-Acao ExtrairFrames` no `scripts/youtube.ps1` e leia as imagens geradas em `.secrets/frames/` para identificar os dois times, a ROMHACK e o placar final.
 2. **Thumbnail 100% Original In-Game (Escala para Centenas de Vídeos):** Para evitar thumbnails repetitivas, **NÃO use molduras/templates fixos ou textos sobrepostos**. Use sempre o selecionador inteligente [smart_thumb.py](file:///c:/Users/marty/skimboll2001/scripts/smart_thumb.py) (integrado por padrão ao `scripts/youtube.ps1`), que analisa automaticamente dezenas de quadros do vídeo e extrai em `1280×720` Pixel-Perfect o melhor frame real da partida mostrando **jogadores em ação e o placar real no topo** (priorizando a segunda metade do jogo com gols no placar). Assim cada vídeo fica 100% original e único.
-3. **Falar Sempre Sobre as Equipes em Campo:** Em toda publicação (tanto na descrição do vídeo no YouTube via `scripts/youtube.ps1` quanto na resposta ao usuário), apresente sempre um resumo sobre as duas equipes que jogam (história, cidade/região, estádio, cores tradicionais, apelidos e destaques na partida).
+3. **Falar Sempre Sobre as Equipes em Campo e Listar Todos os Goleadores:** Em toda publicação (tanto na descrição do vídeo no YouTube via `scripts/youtube.ps1` quanto na resposta ao usuário), apresente sempre:
+   - Um resumo sobre as duas equipes que jogam (história, cidade/região, estádio, cores tradicionais, apelidos e destaques na partida);
+   - **OBRIGATÓRIO:** O **nome completo/in-game de TODOS os jogadores que marcaram os gols na partida** (com minuto/tempo, usando o parâmetro `-Goleadores` no `scripts/youtube.ps1`).
 4. **Agenda Otimizada nos Melhores Horários do YouTube (2 por Dia, Sem Madrugada/Manhã Cedo):**
    - Tanto **partidas completas** quanto **YouTube Shorts** são publicados **2 vezes por dia** nos horários de maior movimento do YouTube Brasil (`-03:00`), variando conforme o dia da semana (nunca de madrugada ou manhã cedo, especialmente aos domingos):
      - **Partidas Completas (`scripts/youtube.ps1 -AgendarProximoSlot`):**
@@ -50,12 +53,16 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
        - **Domingo:** `15:00` e `20:30`
 5. **Links de Download das ROMs e Comentário Automático (SOMENTE o Link):**
    - Sempre que postar vídeo ou Short de uma ROM com link cadastrado abaixo, adicione um **comentário rápido logo após o post contendo APENAS o link para download (sem mais texto)**:
+     - **ISSD Futebol Brasileiro 2007:** `https://www.mediafire.com/file/9m5owdmf27ab75m/ISSD-Futbol+Brasileiro+2007.smc/file`
      - **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`
+     - **ISSD Futebol Brasileiro 2011:** `https://www.mediafire.com/file/7cqy178r9zq3lxj/ISSD-Futbol+Brasileiro+2011.smc/file`
      - **ISSD Futebol Brasileiro 2015:** `https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file`
+     - **ISSD Brasileirão 2023:** `https://www.mediafire.com/file/l9ai0m568uufzwa/International+Superstar+Soccer+Deluxe++Brasileirão+2023.smc/file`
      - **ISSD Fútbol Argentino 96:** `https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file`
      - **ISSD World Cup 1998 - França:** `https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file`
-6. **Variedade Criativa de Texto e SEO Bilíngue para Alemanha (OBRIGATÓRIO):**
+6. **Variedade Criativa de Texto, Shorts de Lances Não-Gol e SEO Bilíngue para Alemanha (OBRIGATÓRIO):**
    - Varie sempre bastante os títulos, chamadas das thumbnails/Shorts e descrições! **Não repita expressões clichês** (como *"no apagar das luzes"*). Alterne naturalmente entre expressões variadas como *"no finalzinho"*, *"nos acréscimos"*, *"no último suspiro"*, *"na reta final"*, *"estouro do cronômetro"*, *"bomba no ângulo"*, *"golaço de placa"*, *"virada emocionante"*, *"frieza na cara do gol"*, etc.
+   - **Shorts de Lances que NÃO são Gols (`style: "hype"` em `scripts/shorts.ps1`):** Crie também Shorts chamativos de momentos que não são gols (defesaças de goleiro, expulsões/cartões vermelhos, carrinhos violentos, dribles, quase-gols, cobranças de falta/escanteio dramáticas e bugs curiosos) com layout de gancho visual para prender a atenção nos primeiros segundos.
    - **Audiência Alemã (`Deutscher Fussball` ou Seleção da Alemanha):** Sempre que o vídeo for de `ISSD Deutscher Fussball` ou envolver a Seleção Alemã / clubes alemães, inclua **blocos/trechos em alemão** na descrição e muitas palavras-chave voltadas ao público da Alemanha (`Deutschland`, `Deutsche Nationalmannschaft`, `Deutscher Fußball`, `Bundesliga`, `DFB`, `Fußball`, `Retro Fußball`, `16-Bit Fußball`, `Klassiker`, `Tore`, `Highlights`, `Länderspiel`, `Fußballspiel`, `ISSD Deutsch`, etc. — mantendo sempre ZERO menções a marcas proibidas).
 7. **Vídeos Fora do Git:** Todos os vídeos (`.mkv`, `.mp4`) devem ficar em `videos/` e permanecer no `.gitignore`.
 8. **Publicação no Bilibili (`scripts/bilibili.ps1` + `biliup-rs`):** O repositório também suporta upload e agendamento no **Bilibili** via `scripts/bilibili.ps1` (usando `.secrets/bin/biliup.exe` e `.secrets/bilibili-cookies.json`, ambos fora do Git), reaproveitando o `smart_thumb.py` e gerando SEO em chinês + português/inglês/alemão com bloqueio automático de marcas proibidas (inclusive em chinês).

@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Publicador e Agendador Oficial Multi-Jogos & ROMHACKs - Canal Skimboll2001
     - PROIBIDO referenciar "Nintendo", "Super Nintendo", "SNES", "Super Famicom" ou "Konami"
@@ -30,6 +30,7 @@ param(
     [string]$TituloCustom = "",         # Opcional para treinos/especiais
     [string]$TextoBarraCustom = "",     # Opcional para barra inferior da thumb
     [string]$NotaExtra = "",            # Nota adicional em destaque no topo da descricao
+    [string]$Goleadores = "",           # Lista dos autores dos gols da partida (SEMPRE preencher!)
     [string]$SobreEquipes = "",         # Texto descritivo extra sobre a historia/tradicao das equipes da partida
     [string[]]$TagsExtras = @(),        # Tags adicionais de alto alcance para SEO no YouTube
     [ValidateSet("PT", "EN")]
@@ -53,16 +54,22 @@ $PendingCommentsPath = Join-Path $PSScriptRoot "..\comentarios-pendentes.json"
 
 # Links oficiais de download das ROMs (quando houver post dessa ROM, comenta-se APENAS o link)
 $RomDownloadLinks = @{
+    "FutebolBrasileiro2007" = "https://www.mediafire.com/file/9m5owdmf27ab75m/ISSD-Futbol+Brasileiro+2007.smc/file"
     "FutebolBrasileiro2008" = "https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file"
+    "FutebolBrasileiro2011" = "https://www.mediafire.com/file/7cqy178r9zq3lxj/ISSD-Futbol+Brasileiro+2011.smc/file"
     "FutebolBrasileiro2015" = "https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file"
+    "Brasileirao2023"       = "https://www.mediafire.com/file/l9ai0m568uufzwa/International+Superstar+Soccer+Deluxe++Brasileirão+2023.smc/file"
     "FutbolArgentino96"     = "https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file"
     "WorldCup1998"          = "https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file"
 }
 
 function Get-RomDownloadLink([string]$Text) {
     if (-not $Text) { return $null }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2007") { return $RomDownloadLinks["FutebolBrasileiro2007"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2008") { return $RomDownloadLinks["FutebolBrasileiro2008"] }
+    if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2011") { return $RomDownloadLinks["FutebolBrasileiro2011"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*brasileiro.*2015") { return $RomDownloadLinks["FutebolBrasileiro2015"] }
+    if ($Text -match "(?i)brasileir[aã]o.*2023") { return $RomDownloadLinks["Brasileirao2023"] }
     if ($Text -match "(?i)f[uú]t(?:e)?bol\s*argentino.*96|campeonato\s*argentino.*96") { return $RomDownloadLinks["FutbolArgentino96"] }
     if ($Text -match "(?i)world[\s_]*cup.*(1998|98)|copa[\s_]*do[\s_]*mundo.*(1998|98)|francia\s*98") { return $RomDownloadLinks["WorldCup1998"] }
     return $null
@@ -332,6 +339,16 @@ function Get-GameProfile {
         $ExtraHash    += " #CampeonatoBrasileiro #Brasileirao$AnoFinal #ForteECampeao #ROMHACK"
         $ExtraTags    += @("ISSD Campeonato Brasileiro$SufixoAno", "Campeonato Brasileiro $AnoFinal", "Forte e Campeao")
     }
+    elseif ($Combined -match "(?i)brasileir[aã]o") {
+        $NomeCurto     = "ISSD BRASILEIRAO$SufixoAno"
+        $NomeCompleto  = "ISSD Brasileirão$SufixoAno"
+        $SubThumb      = "ISSD BRASILEIRAO$SufixoAno • 16-BIT"
+        $BoxArtBg      = "bg-boxart-futebol-brasileiro-2010.png"
+        $BoxTitleLines = @()
+        $ExtraSeo     += ", ISSD Brasileirao$SufixoAno, Brasileirao$SufixoAno, Campeonato Brasileiro$SufixoAno, Flamengo, Fluminense, Fla-Flu, Gabigol, Arrascaeta, Marcelo, Fabio, Ayrton Lucas, Futebol Brasileiro 16-bit, ROMHACK"
+        $ExtraHash    += " #Brasileirao$AnoFinal #ISSDBrasileirao #FutebolBrasileiro #ROMHACK"
+        $ExtraTags    += @("ISSD Brasileirao$SufixoAno", "Brasileirao$SufixoAno", "Campeonato Brasileiro$SufixoAno", "ISS Deluxe Brasileirao")
+    }
     elseif ($Combined -match "(?i)f[uú]t(?:e)?bol\s*brasileiro") {
         $NomeCurto     = "FUTEBOL BRASILEIRO$SufixoAno"
         $NomeCompleto  = "ISSD Futebol Brasileiro$SufixoAno"
@@ -426,7 +443,10 @@ $IssdTeamKeywords = @{
     "Internacional"      = "Sport Club Internacional, Internacional, Inter-RS, Colorado, Beira-Rio, Porto Alegre, Tinga, Alecsandro, Leandro Damiao, Derley, D'Alessandro, Gre-Nal, Libertadores 2010"
     "Gremio"             = "Gremio, Gremio FBPA, Imortal Tricolor, Tricolor Gaucho, Estadio Olimpico, Arena do Gremio, Porto Alegre, Fabio Rochemback, Classico Gre-Nal, Grenal"
     "RiverPlate"         = "Club Atletico River Plate, River Plate, Los Millonarios, La Banda Roja, Estadio Monumental, Buenos Aires, Enzo Francescoli, Hernan Diaz, Roberto Monserrat, Ortega, Crespo, Libertadores 1996"
-    "Flamengo"           = "Clube de Regatas do Flamengo, Flamengo, Mengao, Rubro-Negro, Maracana, Rio de Janeiro, Romario, Rodrigo, Djair, Ronaldão, Futbol Argentino 96, ISSD"
+    "Flamengo"           = "Clube de Regatas do Flamengo, Flamengo, Mengao, Rubro-Negro, Maracana, Rio de Janeiro, Gabigol, Ayrton Lucas, Arrascaeta, Everton Ribeiro, David Luiz, Romario, Fla-Flu, Brasileirao 2023, Futebol Brasileiro, ISSD"
+    "Fluminense"         = "Fluminense Football Club, Fluminense, Tricolor das Laranjeiras, Fluzao, Maracana, Rio de Janeiro, Fabio, Marcelo, Keno, Manoel, Cano, Fla-Flu, Brasileirao 2023, ISSD"
+    "Santos"             = "Santos Futebol Clube, Santos, Peixe, Alvinegro Praiano, Vila Belmiro, Santos SP, Neymar, Neymar Jr, Paulo Henrique Ganso, Arouca, Borges, Durval, Para, Possebon, Alan Patrick, Classico Alvinegro, Libertadores 2011, Futebol Brasileiro 2011"
+    "Corinthians"        = "Sport Club Corinthians Paulista, Corinthians, Timao, Todo Poderoso Timao, Parque Sao Jorge, Pacaembu, Neo Quimica Arena, Sao Paulo SP, Cassio, Chicao, Ralf, Adriano Imperador, Alex, Classico Alvinegro, Futebol Brasileiro 2011"
     "RosarioCentral"     = "Club Atletico Rosario Central, Rosario Central, Los Canallas, Gigante de Arroyito, Rosario, Argentina, Boasso, Loeschbor, Diaz, Futbol Argentino 96, ISSD"
     "Independiente"      = "Club Atletico Independiente, Independiente, El Rojo, Rey de Copas, Avellaneda, Estadio Libertadores de America, Albeiro Usuriaga, Molina, Guerrero, Classico de Avellaneda, Futbol Argentino 96"
     "Racing"             = "Racing Club de Avellaneda, Racing Club, La Academia, El Cilindro, Presidente Peron, Avellaneda, Esteban Fuertes, Brusco, Classico de Avellaneda, Futbol Argentino 96"
@@ -441,7 +461,10 @@ $IssdTeamProfiles = @{
     "Barcelona"          = "FC BARCELONA (Blaugrana - Catalunha, Espanha): Fundado em 1899 e mandando seus jogos no lendario Camp Nou, o Barcelona de 2010 e lembrado como um dos maiores esquadroes da historia do futebol mundial (multicampeao espanhol, europeu e mundial). Na partida pelo ISSD Futebol Brasileiro 2010, veste seu tradicional manto azul-grená e conta com craques como Andres Iniesta (camisa 8) e David Villa (autor do primeiro gol da partida no 1o tempo)."
     "Internacional"      = "SPORT CLUB INTERNACIONAL (Colorado / Clube do Povo - Porto Alegre-RS): Fundado em 4 de abril de 1909 e sediado no Estadio Beira-Rio, o Internacional e campeao mundial (2006), bicampeao da Libertadores (2006 e 2010), tricampeao brasileiro e campeao da Copa Sul-Americana de 2008. Vestindo seu classico manto vermelho e branco, brilha tanto em 2008 (com Nilmar, Alex camisa 10 e Gil, virando sobre o Sport com 20 chutes a gol) quanto em 2010 (com Tinga, Alecsandro e Leandro Damiao)."
     "Sport"              = "SPORT CLUB DO RECIFE (Leao da Ilha - Recife-PE): Fundado em 13 de maio de 1905 e mandando suas partidas na vibrante Ilha do Retiro, o Sport e um dos maiores clubes do Nordeste, campeao brasileiro de 1987 e campeao da Copa do Brasil exatamente em 2008! Vestindo suas tradicionais listras horizontais rubro-negras, abre o placar contra o Internacional com Enilton no ISSD Futebol Brasileiro 2008 (Narracao Cleber Machado)."
-    "Flamengo"           = "CLUBE DE REGATAS DO FLAMENGO (Mengao / Rubro-Negro - Rio de Janeiro-RJ): Fundado em 17 de novembro de 1895 e casa da maior torcida do Brasil no lendario Maracana, o Flamengo e multicampeao brasileiro, da Libertadores e campeao mundial (1981). No ISSD Futbol Argentino 96, entra em campo liderado pelo lendario artilheiro Romario (camisa 9, autor de dois gols), Rodrigo (MF #8) e Djair, disparando 22 chutes a gol e buscando uma virada heroica por 3 a 2 sobre o Rosario Central mesmo com dois jogadores expulsos!"
+    "Flamengo"           = "CLUBE DE REGATAS DO FLAMENGO (Mengao / Rubro-Negro - Rio de Janeiro-RJ): Fundado em 17 de novembro de 1895 e casa da maior torcida do Brasil no lendario Maracana, o Flamengo e multicampeao brasileiro, da Copa do Brasil, tricampeao da Libertadores e campeao mundial (1981). Vestindo seu tradicional manto rubro-negro em listras horizontais, brilha tanto nos elencos classicos dos anos 90/2010 quanto na versao ISSD Brasileirao 2023 (com Gabigol, Arrascaeta, Everton Ribeiro, Ayrton Lucas, David Luiz e Fabricio Bruno)."
+    "Fluminense"         = "FLUMINENSE FOOTBALL CLUB (Tricolor das Laranjeiras / Fluzao - Rio de Janeiro-RJ): Fundado em 21 de julho de 1902 nas Laranjeiras e mandando seus grandes classicos no Maracana, o Fluminense veste suas iconicas listras verticais em grena, verde e branco. Tetracampeao brasileiro, campeao da Copa do Brasil (2007) e campeao da Copa Libertadores em 2023, protagoniza com o Flamengo o lendario Classico Fla-Flu com nomes como Fabio, Marcelo, Keno, Manoel e Marrony."
+    "Santos"             = "SANTOS FUTEBOL CLUBE (Peixe / Alvinegro Praiano - Santos-SP): Fundado em 14 de abril de 1912 e sediado na lendaria Vila Belmiro (Urbano Caldeira), o Santos veste seu tradicional uniforme todo branco e e um dos clubes mais vitoriosos do futebol mundial — bicampeao mundial, tricampeao da Libertadores (incluindo o esquadrao magico de 2011!) e octacampeao brasileiro. No ISSD Futebol Brasileiro 2011, entra em campo com o lendario elenco liderado por Neymar (camisa 11), Paulo Henrique Ganso, Arouca, Borges, Durval, Para, Possebon e Alan Patrick."
+    "Corinthians"        = "SPORT CLUB CORINTHIANS PAULISTA (Timao / Alvinegro do Parque Sao Jorge - Sao Paulo-SP): Fundado em 1o de setembro de 1910 no Bom Retiro por operarios, o Corinthians veste tradicionalmente branco e preto (e aqui tambem seu marcante uniforme alternativo roxo/vinho de 2011!), sendo bicampeao mundial (2000 e 2012), campeao invicto da Libertadores (2012) e heptacampeao brasileiro (incluindo o titulo do Brasileirao de 2011!). Na partida do ISSD Futebol Brasileiro 2011, conta com nomes historicos como Chicao, Ralf, Alex, Cassio e Adriano Imperador."
     "RosarioCentral"     = "CLUB ATLETICO ROSARIO CENTRAL (Los Canallas - Rosario, Argentina): Fundado em 24 de dezembro de 1889 na cidade de Rosario e sediado no fervente Gigante de Arroyito, o Rosario Central veste suas classicas listras verticais em azul e amarelo, e multicampeao argentino e campeao da Copa Conmebol de 1995. No ISSD Futbol Argentino 96, da trabalho ao Flamengo com dois gols de Boasso (MF #9) ainda no 1o tempo."
     "Independiente"      = "CLUB ATLETICO INDEPENDIENTE (El Rojo / Rey de Copas - Avellaneda, Argentina): Fundado em 1o de janeiro de 1905 em Avellaneda (Grande Buenos Aires) e sediado no Estadio Libertadores de America, o Independiente e o maior campeao da historia da Copa Libertadores (7 titulos) e bicampeao mundial. No Classico de Avellaneda pelo ISSD Futbol Argentino 96, protagoniza um massacre historico de 6 a 1 sobre o Racing com 33 finalizacoes, puxado por um poker (4 gols!) do colombiano Albeiro 'El Palomo' Usuriaga, alem de gols de Molina e Guerrero."
     "Racing"             = "RACING CLUB DE AVELLANEDA (La Academia - Avellaneda, Argentina): Fundado em 25 de marco de 1903 e sediado no historico Estadio Presidente Peron ('El Cilindro'), a poucos metros do rival Independiente, o Racing veste azul celeste e branco, foi o primeiro clube argentino campeao mundial (1967) e campeao da Supercopa Sul-Americana. No Classico de Avellaneda pelo ISSD Futbol Argentino 96, conta com Esteban Fuertes (FW #11, autor do gol de honra) e o defensor Brusco."
@@ -601,7 +624,7 @@ function Remove-Accents([string]$Text) {
 
 function Build-MatchSeoData {
     param(
-        [hashtable]$Profile, [string]$T1, [string]$T2, [int]$G1, [int]$G2, [string]$Modo, [string]$Rom, [string]$CustomTitle, [string]$ExtraNote, [string]$TeamsBio
+        [hashtable]$Profile, [string]$T1, [string]$T2, [int]$G1, [int]$G2, [string]$Modo, [string]$Rom, [string]$CustomTitle, [string]$ExtraNote, [string]$TeamsBio, [string]$Goalscorers
     )
 
     $NomeJogo = if ($Rom) { $Rom } else { $Profile.NomeCompleto }
@@ -671,7 +694,18 @@ function Build-MatchSeoData {
             "- Final Score / Mode: $PlacarDesc",
             "- Game / Version: $NomeJogo",
             "- Tournament / Mode: $Modo",
-            "- Channel: Skimboll2001 (Skimboll since 2001 | desde 2001 | seit 2001)",
+            "- Channel: Skimboll2001 (Skimboll since 2001 | desde 2001 | seit 2001)"
+        )
+        if ($Goalscorers) {
+            $LinhasDesc += @(
+                "",
+                $LineSep,
+                "$Star GOALSCORERS (PLAYERS WHO SCORED) $Star",
+                $LineSep,
+                $Goalscorers
+            )
+        }
+        $LinhasDesc += @(
             "",
             $LineSep,
             "$Star ABOUT THE TEAMS ON THE PITCH (HISTORY & FACTS) $Star",
@@ -715,7 +749,18 @@ function Build-MatchSeoData {
             "- Resultado / Modo: $PlacarDesc",
             "- Jogo / Versao: $NomeJogo",
             "- Torneio / Modo: $Modo",
-            "- Canal: Skimboll2001 (Skimboll desde 2001 | seit 2001 | since 2001)",
+            "- Canal: Skimboll2001 (Skimboll desde 2001 | seit 2001 | since 2001)"
+        )
+        if ($Goalscorers) {
+            $LinhasDesc += @(
+                "",
+                $LineSep,
+                "$Star GOLS DA PARTIDA (GOLEADORES) $Star",
+                $LineSep,
+                $Goalscorers
+            )
+        }
+        $LinhasDesc += @(
             "",
             $LineSep,
             "$Star SOBRE AS EQUIPES EM CAMPO (HISTORIA & TRADICAO) $Star",
@@ -1108,7 +1153,7 @@ switch ($Acao) {
         if (-not $UsedSmart) {
             New-MatchThumbnail -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -OutPath $ArquivoThumb -ActionImgPath $ImagemLance -ScoreboardImgPath $ImagemPlacar -CustomBarText $TextoBarraCustom
         }
-        $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes
+        $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes -Goalscorers $Goleadores
         $DescPath = Join-Path $PSScriptRoot "..\descricao-video.txt"
         [System.IO.File]::WriteAllText($DescPath, $Seo.Descricao, (New-Object System.Text.UTF8Encoding($false)))
         Write-Host "Thumbnail ($($Profile.NomeCompleto)) gerada em: $ArquivoThumb" -ForegroundColor Green
@@ -1300,7 +1345,7 @@ switch ($Acao) {
         if (-not $VideoId) { throw "Informe -VideoId para atualizar." }
         $Profile = Get-GameProfile -InputJogo $Jogo -InputAno $Ano -InputRom $VersaoRom -VideoFileName $ArquivoVideo
         $Token = Get-AccessToken
-        $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes
+        $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes -Goalscorers $Goleadores
 
         $DescPath = Join-Path $PSScriptRoot "..\descricao-video.txt"
         [System.IO.File]::WriteAllText($DescPath, $Seo.Descricao, (New-Object System.Text.UTF8Encoding($false)))
@@ -1369,7 +1414,7 @@ switch ($Acao) {
         $Canal = Invoke-RestMethod -Uri "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true" -Headers @{ Authorization = "Bearer $Token" }
         Write-Host "Publicando ($($Profile.NomeCompleto)) no canal: $($Canal.items[0].snippet.title) ($($Canal.items[0].id))" -ForegroundColor Cyan
 
-        $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes
+        $Seo = Build-MatchSeoData -Profile $Profile -T1 $Time1 -T2 $Time2 -G1 $Gols1 -G2 $Gols2 -Modo $ModoJogo -Rom $VersaoRom -CustomTitle $TituloCustom -ExtraNote $NotaExtra -TeamsBio $SobreEquipes -Goalscorers $Goleadores
 
         $DescPath = Join-Path $PSScriptRoot "..\descricao-video.txt"
         [System.IO.File]::WriteAllText($DescPath, $Seo.Descricao, (New-Object System.Text.UTF8Encoding($false)))

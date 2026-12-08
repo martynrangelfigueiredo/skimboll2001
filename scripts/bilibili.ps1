@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Publicador e Agendador Oficial para Bilibili (via biliup-rs) - Canal Skimboll2001
     - PROIBIDO referenciar marcas proibidas (em qualquer idioma, incluindo chines)

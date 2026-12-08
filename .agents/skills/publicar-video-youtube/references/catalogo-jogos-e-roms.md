@@ -24,20 +24,26 @@ Use esta tabela para preencher os parâmetros `-Jogo`, `-Ano` e `-VersaoRom` no 
 | **ISSD Futebol Brasileiro 97** | `"ISSD Futebol Brasileiro"` | `"97"` | Variação clássica Futebol Brasileiro 1997 |
 | **ISSD Futebol Brasileiro 98** | `"ISSD Futebol Brasileiro"` | `"98"` | Variação clássica Futebol Brasileiro 1998 (Narração Cléber Machado) |
 | **ISSD Futebol Brasileiro 99** | `"ISSD Futebol Brasileiro"` | `"99"` | Variação clássica Futebol Brasileiro 1999 |
+| **ISSD Futebol Brasileiro 2007** | `"ISSD Futebol Brasileiro"` | `"2007"` | ROMHACK Futebol Brasileiro 2007 |
 | **ISSD Futebol Brasileiro 2008** | `"ISSD Futebol Brasileiro"` | `"2008"` | ROMHACK Futebol Brasileiro 2008 (Narração Cléber Machado) |
 | **ISSD Futebol Brasileiro 2010** | `"ISSD Futebol Brasileiro"` | `"2010"` | ROMHACK Futebol Brasileiro 2010 |
+| **ISSD Futebol Brasileiro 2011** | `"ISSD Futebol Brasileiro"` | `"2011"` | ROMHACK Futebol Brasileiro 2011 (Santos de Neymar/Ganso, Corinthians, etc.) |
 | **ISSD Futebol Brasileiro 2015** | `"ISSD Futebol Brasileiro"` | `"2015"` | ROMHACK Futebol Brasileiro 2015 (Flamengo, Internacional, Brasileirão 2015) |
-
-## 1.1 Links Oficiais de Download das ROMs (Comentário Automático — Somente o Link)
-Quando publicar vídeo ou Short destas ROMs, adicionar comentário imediato contendo **apenas o link**:
-- **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`
-- **ISSD Futebol Brasileiro 2015:** `https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file`
-- **ISSD Fútbol Argentino 96:** `https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file`
-- **ISSD World Cup 1998 - França:** `https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file`
+| **ISSD Brasileirão 2023** | `"ISSD Brasileirao"` | `"2023"` | ROMHACK Brasileirão 2023 (Flamengo, Fluminense, Gabigol, Marcelo, Arrascaeta, Fábio, etc.) |
 | **ISSD Ronaldinho Soccer - ANO** | `"ISSD Ronaldinho Soccer"` | `"97"` / `"98"` | Clássico ROMHACK *Ronaldinho Soccer* |
 | **ISSD Extended Brasil Popular - ANO** | `"ISSD Extended Brasil Popular"` | `"2025"` | ROMHACK expandido do Campeonato Brasileiro com dezenas de clubes |
 | **ISSD Extended** | `"ISSD Extended"` | `""` | Versão expandida do ISSD normal com mais seleções atualizadas |
 | **ISSD Extended - ANO** | `"ISSD Extended"` | `"2025"` | Versão expandida do ISSD com escalações atualizadas do ano correspondente |
+
+## 1.1 Links Oficiais de Download das ROMs (Comentário Automático — Somente o Link)
+Quando publicar vídeo ou Short destas ROMs, adicionar comentário imediato contendo **apenas o link**:
+- **ISSD Futebol Brasileiro 2007:** `https://www.mediafire.com/file/9m5owdmf27ab75m/ISSD-Futbol+Brasileiro+2007.smc/file`
+- **ISSD Futebol Brasileiro 2008:** `https://www.mediafire.com/file/5lmd0pvki85r2c3/ISSD-Futbol+Brasileiro+2008.smc/file`
+- **ISSD Futebol Brasileiro 2011:** `https://www.mediafire.com/file/7cqy178r9zq3lxj/ISSD-Futbol+Brasileiro+2011.smc/file`
+- **ISSD Futebol Brasileiro 2015:** `https://www.mediafire.com/file/3xhpteji4oqk50o/ISSD-Futbol+Brasileiro+2015.smc/file`
+- **ISSD Brasileirão 2023:** `https://www.mediafire.com/file/l9ai0m568uufzwa/International+Superstar+Soccer+Deluxe++Brasileirão+2023.smc/file`
+- **ISSD Fútbol Argentino 96:** `https://www.mediafire.com/file/f9d5d79mzw60pke/ISSD-Futbol+Argentino+96.smc/file`
+- **ISSD World Cup 1998 - França:** `https://www.mediafire.com/file/qr15g6mgxlvh827/ISSD-World+cup+1998-Francia.smc/file`
 
 ---
 
