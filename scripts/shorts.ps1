@@ -182,47 +182,51 @@ function New-ShortOverlayPng {
     $FmtCenter.Alignment     = [System.Drawing.StringAlignment]::Center
     $FmtCenter.LineAlignment = [System.Drawing.StringAlignment]::Center
 
-    $IsHype = ($Item.PSObject.Properties.Name -contains "style" -and $Item.style -eq "hype")
-    $TopAlertText = if ($Item.PSObject.Properties.Name -contains "topAlert" -and $Item.topAlert) { $Item.topAlert } else { "20 ▽S 01  •  SKIMBOLL2001 OFFICIAL" }
+    $IsHype       = ($Item.PSObject.Properties.Name -contains "style" -and $Item.style -eq "hype")
+    $IsHighlights = ($Item.PSObject.Properties.Name -contains "style" -and $Item.style -eq "highlights")
+    $TopAlertText = if ($Item.PSObject.Properties.Name -contains "topAlert" -and $Item.topAlert) { $Item.topAlert } elseif ($IsHighlights) { "★ MELHORES MOMENTOS • COMPILADO ★" } else { "20 ▽S 01  •  SKIMBOLL2001 OFFICIAL" }
     $CtaText = if ($Item.PSObject.Properties.Name -contains "ctaText" -and $Item.ctaText) { $Item.ctaText } else { "★ PARTIDA COMPLETA NO CANAL! ★" }
 
     # Area do gameplay fica em y = 488..1433 (altura 945px, largura 1080px).
     # TOPO (0..488)
+    $ColHl1 = [System.Drawing.Color]::FromArgb(255, 24, 18, 6)
+    $ColHl2 = [System.Drawing.Color]::FromArgb(255, 14, 14, 20)
     $TopGrad = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
         (New-Object System.Drawing.Point(0, 0)),
         (New-Object System.Drawing.Point(0, 488)),
-        $(if ($IsHype) { $ColHype1 } else { $ColDark }),
-        $(if ($IsHype) { $ColHype2 } else { $ColDark2 })
+        $(if ($IsHype) { $ColHype1 } elseif ($IsHighlights) { $ColHl1 } else { $ColDark }),
+        $(if ($IsHype) { $ColHype2 } elseif ($IsHighlights) { $ColHl2 } else { $ColDark2 })
     )
     $Gfx.FillRectangle($TopGrad, 0, 0, 1080, 488)
     $TopGrad.Dispose()
 
-    if ($IsHype) {
-        # Estilo HYPE / CHAMATIVO para lances que NAO sao gols (defesas, expulsoes, quase-gols, dribles, faltas)
-        # Tarja superior amarela de alerta (segura dentro de 160..920)
+    if ($IsHype -or $IsHighlights) {
+        # Estilo HYPE (lances sem gol) ou HIGHLIGHTS (Melhores Momentos multi-cortes)
         $Gfx.FillRectangle($BrushYellow, 160, 118, 760, 58)
         $Gfx.DrawRectangle($PenRed3, 160, 118, 760, 58)
         $FontTopAlert = Get-FittedFont -Gfx $Gfx -Text $TopAlertText -FontFamily "Arial Black" -MaxSize 24 -MinSize 16 -MaxWidth 720
         $Gfx.DrawString($TopAlertText, $FontTopAlert, $BrushBlack, (New-Object System.Drawing.RectangleF(160, 118, 760, 58)), $FmtCenter)
         $FontTopAlert.Dispose()
 
-        # Badge da ROMHACK / Categoria com destaque vermelho
         $Gfx.FillRectangle($BrushRed, 190, 192, 700, 48)
         $FontBadge = Get-FittedFont -Gfx $Gfx -Text $Item.badge -FontFamily "Segoe UI" -MaxSize 22 -MinSize 15 -MaxWidth 660
         $Gfx.DrawString($Item.badge, $FontBadge, $BrushWhite, (New-Object System.Drawing.RectangleF(190, 192, 700, 48)), $FmtCenter)
         $FontBadge.Dispose()
 
-        # Headline principal de impacto (branco com sombra vermelha forte, margem lateral segura)
         $FontHead = Get-FittedFont -Gfx $Gfx -Text $Item.headline -FontFamily "Arial Black" -MaxSize 44 -MinSize 24 -MaxWidth 730
-        $Gfx.DrawString($Item.headline, $FontHead, $BrushRed, (New-Object System.Drawing.RectangleF(164, 260, 760, 116)), $FmtCenter)
-        $Gfx.DrawString($Item.headline, $FontHead, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 256, 760, 116)), $FmtCenter)
+        if ($IsHighlights) {
+            $Gfx.DrawString($Item.headline, $FontHead, $BrushBlack, (New-Object System.Drawing.RectangleF(164, 260, 760, 116)), $FmtCenter)
+            $Gfx.DrawString($Item.headline, $FontHead, $BrushYellow, (New-Object System.Drawing.RectangleF(160, 256, 760, 116)), $FmtCenter)
+        } else {
+            $Gfx.DrawString($Item.headline, $FontHead, $BrushRed, (New-Object System.Drawing.RectangleF(164, 260, 760, 116)), $FmtCenter)
+            $Gfx.DrawString($Item.headline, $FontHead, $BrushWhite, (New-Object System.Drawing.RectangleF(160, 256, 760, 116)), $FmtCenter)
+        }
         $FontHead.Dispose()
 
-        # Barra de confronto com borda amarela grossa e texto amarelo
         $Gfx.FillRectangle($BrushBlack, 170, 392, 740, 68)
         $Gfx.DrawRectangle($PenYellow4, 170, 392, 740, 68)
         $FontMatch = Get-FittedFont -Gfx $Gfx -Text $Item.matchLabel -FontFamily "Arial Black" -MaxSize 29 -MinSize 17 -MaxWidth 700
-        $Gfx.DrawString($Item.matchLabel, $FontMatch, $BrushYellow, (New-Object System.Drawing.RectangleF(170, 392, 740, 68)), $FmtCenter)
+        $Gfx.DrawString($Item.matchLabel, $FontMatch, $(if ($IsHighlights) { $BrushWhite } else { $BrushYellow }), (New-Object System.Drawing.RectangleF(170, 392, 740, 68)), $FmtCenter)
         $FontMatch.Dispose()
     } else {
         # Faixa superior vermelha Skimboll2001 (segura abaixo do notch do celular)
@@ -265,7 +269,7 @@ function New-ShortOverlayPng {
     $Gfx.DrawLine($PenYellow4, 0, 1435, 1080, 1435)
 
     # Selo inferior (margem segura central 160..920 para nao cortar no feed mobile!)
-    if ($IsHype) {
+    if ($IsHype -or $IsHighlights) {
         $Gfx.FillRectangle($BrushYellow, 160, 1475, 760, 74)
         $Gfx.DrawRectangle($PenRed3, 160, 1475, 760, 74)
         $FontCta = Get-FittedFont -Gfx $Gfx -Text $CtaText -FontFamily "Arial Black" -MaxSize 26 -MinSize 17 -MaxWidth 720
@@ -340,28 +344,67 @@ switch ($Acao) {
             $OverlayPng = Join-Path $OverlayDir "$($item.slug).png"
             New-ShortOverlayPng -Item $item -OutPng $OverlayPng
 
-            Write-Host "Renderizando Short #$($item.id)/20: $($item.slug) ($($item.startSec)s + $($item.durationSec)s)..." -ForegroundColor Cyan
-            & $Ffmpeg -y -loglevel error `
-                -ss $item.startSec -t $item.durationSec -i $SrcPath `
-                -i $OverlayPng `
-                -filter_complex "[0:v]scale=1080:945:flags=neighbor,pad=1080:1920:0:488:black[bg];[bg][1:v]overlay=0:0,format=nv12[v]" `
-                -map "[v]" -map "0:a" `
-                -r 60 -c:v h264_qsv -global_quality 22 -look_ahead 0 `
-                -c:a aac -b:a 192k -ar 48000 `
-                -movflags +faststart `
-                $OutMp4
+            $HasClips = ($item.PSObject.Properties.Name -contains "clips" -and $item.clips -and $item.clips.Count -gt 0)
+            if ($HasClips) {
+                $ClipCount = $item.clips.Count
+                Write-Host "Renderizando Short MELHORES MOMENTOS #$($item.id): $($item.slug) ($ClipCount cortes combinados)..." -ForegroundColor Magenta
+                $FfInputs = @()
+                $FilterParts = @()
+                $ConcatInputs = ""
+                for ($ci = 0; $ci -lt $ClipCount; $ci++) {
+                    $c = $item.clips[$ci]
+                    $FfInputs += @("-ss", "$($c.startSec)", "-t", "$($c.durationSec)", "-i", $SrcPath)
+                    $FilterParts += "[$($ci):v]scale=1080:945:flags=neighbor,fps=60,setsar=1,setpts=PTS-STARTPTS[v$ci]"
+                    $FilterParts += "[$($ci):a]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a$ci]"
+                    $ConcatInputs += "[v$ci][a$ci]"
+                }
+                $FfInputs += @("-i", $OverlayPng)
+                $OvIdx = $ClipCount
+                $FilterQsv = ($FilterParts -join ";") + ";${ConcatInputs}concat=n=${ClipCount}:v=1:a=1[cv][ca];[cv]pad=1080:1920:0:488:black[bg];[bg][$($OvIdx):v]overlay=0:0,format=nv12[v]"
+                $FilterCpu = ($FilterParts -join ";") + ";${ConcatInputs}concat=n=${ClipCount}:v=1:a=1[cv][ca];[cv]pad=1080:1920:0:488:black[bg];[bg][$($OvIdx):v]overlay=0:0,format=yuv420p[v]"
 
-            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $OutMp4) -or (Get-Item $OutMp4).Length -lt 500KB) {
-                Write-Host "  Fallback libx264 para Short #$($item.id)..." -ForegroundColor Yellow
-                & $Ffmpeg -y -loglevel error `
-                    -ss $item.startSec -t $item.durationSec -i $SrcPath `
-                    -i $OverlayPng `
-                    -filter_complex "[0:v]scale=1080:945:flags=neighbor,pad=1080:1920:0:488:black[bg];[bg][1:v]overlay=0:0,format=yuv420p[v]" `
-                    -map "[v]" -map "0:a" `
-                    -r 60 -c:v libx264 -preset fast -crf 18 `
+                & $Ffmpeg -y -loglevel error @FfInputs `
+                    -filter_complex $FilterQsv `
+                    -map "[v]" -map "[ca]" `
+                    -r 60 -c:v h264_qsv -global_quality 22 -look_ahead 0 `
                     -c:a aac -b:a 192k -ar 48000 `
                     -movflags +faststart `
                     $OutMp4
+
+                if ($LASTEXITCODE -ne 0 -or -not (Test-Path $OutMp4) -or (Get-Item $OutMp4).Length -lt 500KB) {
+                    Write-Host "  Fallback libx264 para Short Melhores Momentos #$($item.id)..." -ForegroundColor Yellow
+                    & $Ffmpeg -y -loglevel error @FfInputs `
+                        -filter_complex $FilterCpu `
+                        -map "[v]" -map "[ca]" `
+                        -r 60 -c:v libx264 -preset fast -crf 18 `
+                        -c:a aac -b:a 192k -ar 48000 `
+                        -movflags +faststart `
+                        $OutMp4
+                }
+            } else {
+                Write-Host "Renderizando Short #$($item.id): $($item.slug) ($($item.startSec)s + $($item.durationSec)s)..." -ForegroundColor Cyan
+                & $Ffmpeg -y -loglevel error `
+                    -ss $item.startSec -t $item.durationSec -i $SrcPath `
+                    -i $OverlayPng `
+                    -filter_complex "[0:v]scale=1080:945:flags=neighbor,pad=1080:1920:0:488:black[bg];[bg][1:v]overlay=0:0,format=nv12[v]" `
+                    -map "[v]" -map "0:a" `
+                    -r 60 -c:v h264_qsv -global_quality 22 -look_ahead 0 `
+                    -c:a aac -b:a 192k -ar 48000 `
+                    -movflags +faststart `
+                    $OutMp4
+
+                if ($LASTEXITCODE -ne 0 -or -not (Test-Path $OutMp4) -or (Get-Item $OutMp4).Length -lt 500KB) {
+                    Write-Host "  Fallback libx264 para Short #$($item.id)..." -ForegroundColor Yellow
+                    & $Ffmpeg -y -loglevel error `
+                        -ss $item.startSec -t $item.durationSec -i $SrcPath `
+                        -i $OverlayPng `
+                        -filter_complex "[0:v]scale=1080:945:flags=neighbor,pad=1080:1920:0:488:black[bg];[bg][1:v]overlay=0:0,format=yuv420p[v]" `
+                        -map "[v]" -map "0:a" `
+                        -r 60 -c:v libx264 -preset fast -crf 18 `
+                        -c:a aac -b:a 192k -ar 48000 `
+                        -movflags +faststart `
+                        $OutMp4
+                }
             }
             $szMB = [math]::Round((Get-Item $OutMp4).Length / 1MB, 2)
             Write-Host "  -> Gerado: $($item.slug).mp4 ($szMB MB)" -ForegroundColor Green

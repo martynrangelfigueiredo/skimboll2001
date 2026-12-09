@@ -21,7 +21,8 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
   - `ISSD Mundial de Clubes - ANO` (Mundial de Clubes ROMHACK)
   - `ISSD World Cup - ANO` (Copa do Mundo ROMHACK / Equipe Falcon ou World Cup 1998 - França)
   - `ISSD Campeonato Brasileiro 95`, `96`, `97`, `98`, `99`
-  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2007`, `2008`, `2010`, `2011`, `2015`
+  - `ISSD Futebol Brasileiro 95`, `96`, `97`, `98`, `99`, `2007`, `2008`, `2010`, `2011`, `2012`, `2015`
+  - `ISSD Libertadores 2020` (`LB2020_FINAL`)
   - `ISSD Brasileirão 2023`
   - `ISSD Fútbol Argentino 96`
   - `ISSD Ronaldinho Soccer - ANO`
@@ -46,11 +47,9 @@ O canal publica partidas completas dos seguintes jogos (suportados nativamente p
        - **Sexta-feira:** `14:00` e `19:30`
        - **Sábado:** `11:00` e `18:00`
        - **Domingo:** `11:30` e `18:30`
-     - **YouTube Shorts (`scripts/shorts.ps1`, intercalados com os vídeos longos — 2 por dia):**
-       - **Segunda a Quinta:** `13:00` e `20:30`
-       - **Sexta-feira:** `15:00` e `21:00`
-       - **Sábado:** `14:00` e `20:00`
-       - **Domingo:** `15:00` e `20:30`
+     - **YouTube Shorts (`scripts/shorts.ps1`):**
+       - **Shorts regulares (2/dia, intercalados):** Seg–Qui `13:00` e `20:30` | Sex `15:00` e `21:00` | Sáb `14:00` e `20:00` | Dom `15:00` e `20:30`
+       - **OBRIGATÓRIO — 1 Short Diário de "Melhores Momentos" (`style: "highlights"`, multi-cortes com `clips: [...]`):** Todo dia deve ser publicado **1 Short de "Melhores Momentos"** (ex.: `17:00` / `17:30`) compilando 4 a 6 cortes rápidos de jogadas, gols, defesas, cartões e eventos marcantes das partidas do canal (podendo elevar o total diário de Shorts para 3/dia nos próximos dias para agilizar a fila).
 5. **Links de Download das ROMs e Comentário Automático (SOMENTE o Link):**
    - Sempre que postar vídeo ou Short de uma ROM com link cadastrado abaixo, adicione um **comentário rápido logo após o post contendo APENAS o link para download (sem mais texto)**:
      - **ISSD Futebol Brasileiro 2007:** `https://www.mediafire.com/file/9m5owdmf27ab75m/ISSD-Futbol+Brasileiro+2007.smc/file`

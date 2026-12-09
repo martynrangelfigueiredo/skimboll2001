@@ -27,8 +27,10 @@ Use esta tabela para preencher os parâmetros `-Jogo`, `-Ano` e `-VersaoRom` no 
 | **ISSD Futebol Brasileiro 2007** | `"ISSD Futebol Brasileiro"` | `"2007"` | ROMHACK Futebol Brasileiro 2007 |
 | **ISSD Futebol Brasileiro 2008** | `"ISSD Futebol Brasileiro"` | `"2008"` | ROMHACK Futebol Brasileiro 2008 (Narração Cléber Machado) |
 | **ISSD Futebol Brasileiro 2010** | `"ISSD Futebol Brasileiro"` | `"2010"` | ROMHACK Futebol Brasileiro 2010 |
-| **ISSD Futebol Brasileiro 2011** | `"ISSD Futebol Brasileiro"` | `"2011"` | ROMHACK Futebol Brasileiro 2011 (Santos de Neymar/Ganso, Corinthians, etc.) |
+| **ISSD Futebol Brasileiro 2011** | `"ISSD Futebol Brasileiro"` | `"2011"` | ROMHACK Futebol Brasileiro 2011 (Santos de Neymar/Ganso, Corinthians, Grêmio, etc.) |
+| **ISSD Futebol Brasileiro 2012** | `"ISSD Futebol Brasileiro"` | `"2012"` | ROMHACK Futebol Brasileiro 2012 (Corinthians de Guerrero/Danilo/Alex, Palmeiras, etc.) |
 | **ISSD Futebol Brasileiro 2015** | `"ISSD Futebol Brasileiro"` | `"2015"` | ROMHACK Futebol Brasileiro 2015 (Flamengo, Internacional, Brasileirão 2015) |
+| **ISSD Libertadores 2020** | `"ISSD Libertadores"` | `"2020"` | ROMHACK Copa Libertadores 2020 (`LB2020_FINAL`, Flamengo, Grêmio, Maracanã, etc.) |
 | **ISSD Brasileirão 2023** | `"ISSD Brasileirao"` | `"2023"` | ROMHACK Brasileirão 2023 (Flamengo, Fluminense, Gabigol, Marcelo, Arrascaeta, Fábio, etc.) |
 | **ISSD Ronaldinho Soccer - ANO** | `"ISSD Ronaldinho Soccer"` | `"97"` / `"98"` | Clássico ROMHACK *Ronaldinho Soccer* |
 | **ISSD Extended Brasil Popular - ANO** | `"ISSD Extended Brasil Popular"` | `"2025"` | ROMHACK expandido do Campeonato Brasileiro com dezenas de clubes |
